@@ -4,7 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ferrum Auton — Institutional ZK-Identity for RWAs</title>
-<meta name="description" content="Ferrum Auton is a native Arbitrum Stylus protocol providing high-performance ZK-identity verification for real-world assets, built in Rust/WASM with Plonky3.">
+<meta name="description" content="Ferrum Auton is a native Arbitrum Stylus protocol designed to provide high-performance ZK-identity verification for real-world assets, built in Rust/WASM with Plonky3. Currently in development.">
+<meta property="og:title" content="Ferrum Auton — Institutional ZK-Identity for RWAs">
+<meta property="og:description" content="A native Arbitrum Stylus protocol designed for ZK-identity verification for real-world assets. In development — testnet stage.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ferrumauton.com/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e13'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23e8b34b' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #0b0e13;
@@ -69,13 +75,39 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 20px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 13px;
-    color: var(--muted);
-    overflow-x: auto;
-    white-space: pre;
+    padding: 24px;
   }
+  .flow ol { list-style: none; counter-reset: step; }
+  .flow li {
+    counter-increment: step;
+    position: relative;
+    padding: 0 0 18px 44px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .flow li:last-child { padding-bottom: 0; }
+  .flow li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: -2px;
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--accent-dim);
+    color: var(--accent);
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .flow li strong { color: var(--text); font-weight: 600; }
+  .links { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 1px solid var(--accent-dim);
+    border-radius: 8px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px; font-weight: 600;
+  }
+  .btn:hover { background: var(--surface); }
+  a { color: var(--accent); }
   footer { padding: 40px 0 64px; color: var(--muted); font-size: 14px; }
   footer .tag { color: var(--accent); font-style: italic; }
   @media (max-width: 600px) { h1 { font-size: 32px; } header { padding: 48px 0 36px; } }
@@ -87,16 +119,19 @@
   <div class="wrap">
     <div class="kicker">Arbitrum Stylus · Rust / WASM · Plonky3</div>
     <h1>Ferrum <span class="iron">Auton</span></h1>
-    <p class="lede">Institutional ZK-identity verification for real-world assets — high-performance compliance rails native to Arbitrum Stylus.</p>
+    <p class="lede">Institutional ZK-identity verification for real-world assets — designed as high-performance compliance rails native to Arbitrum Stylus.</p>
     <span class="status">In development — testnet stage</span>
+    <div class="links">
+      <a class="btn" href="https://github.com/mubarakkebeto/ferrum-auton">View the code on GitHub</a>
+    </div>
   </div>
 </header>
 
 <section>
   <div class="wrap">
     <h2>What it is</h2>
-    <p>Ferrum Auton is a native Arbitrum Stylus protocol that verifies institutional identity for RWA settlement using zero-knowledge proofs, without revealing who the verified party is. Verification runs in Rust compiled to WASM on the Stylus VM, using Plonky3 STARKs over the BabyBear field for fast, cheap proof checking on-chain.</p>
-    <p>Compliance is enforced at the contract level: transfers check identity against a KYC Merkle root, respect jurisdictional limits, and fail closed into a stasis (circuit-breaker) mode if anything doesn't verify.</p>
+    <p>Ferrum Auton is a native Arbitrum Stylus protocol designed to verify institutional identity for RWA settlement using zero-knowledge proofs, without revealing who the verified party is. The design runs verification in Rust compiled to WASM on the Stylus VM, using Plonky3 STARKs over the BabyBear field for fast, cheap proof checking on-chain.</p>
+    <p>Compliance is designed to be enforced at the contract level: transfers check identity against a KYC Merkle root, respect jurisdictional limits, and fail closed into a stasis (circuit-breaker) mode if anything doesn't verify. The current build is a scaffold — the contract compiles and its AMM math is tested, while the ZK, swap, and refuel paths are fail-closed stubs awaiting real implementations.</p>
   </div>
 </section>
 
@@ -106,19 +141,19 @@
     <div class="grid">
       <div class="card">
         <h3>ZK compliance gate</h3>
-        <p>Plonky3/BabyBear proof verification with anonymous Merkle-membership checks and 16-bit range proofs on trade amounts — identity stays private, compliance stays provable.</p>
+        <p>Designed around Plonky3/BabyBear proof verification with anonymous Merkle-membership checks and 16-bit range proofs on trade amounts — identity stays private, compliance stays provable.</p>
       </div>
       <div class="card">
         <h3>Shadow-state recovery</h3>
-        <p>Every risky operation snapshots state first. If post-trade integrity checks fail, the contract rolls back; if execution errors, it enters stasis instead of crashing the cycle.</p>
+        <p>The design snapshots state before every risky operation. If post-trade integrity checks fail, the contract rolls back; if execution errors, it enters stasis instead of crashing the cycle.</p>
       </div>
       <div class="card">
         <h3>Autonomous treasury</h3>
-        <p>Self-refueling design: fee revenue splits 70/30 between treasury and owner, with heartbeat reactivation and cache bidding to keep the contract live and hot.</p>
+        <p>Self-refueling by design: fee revenue splits 70/30 between treasury and owner, with heartbeat reactivation and cache bidding to keep the contract live and hot.</p>
       </div>
       <div class="card">
         <h3>Governed, not trusted</h3>
-        <p>3/5 multisig governance with a 48-hour timelock and exit window. Legal declarations are bound to the contract by IPFS content ID.</p>
+        <p>Designed for 3/5 multisig governance with a 48-hour timelock and exit window. Legal declarations are bound to the contract by IPFS content ID.</p>
       </div>
     </div>
   </div>
@@ -127,14 +162,13 @@
 <section>
   <div class="wrap">
     <h2>Recovery flow</h2>
-    <div class="flow">User request
-   │
-   ▼
-Sequencer active? ──yes──▶ Stylus VM · Plonky3 verification ──▶ settlement
-   │
-   no
-   ▼
-Shadow-state recovery ──▶ 3/5 multisig approval ──▶ L1 emergency exit</div>
+    <div class="flow">
+      <ol>
+        <li><strong>Request arrives.</strong> The contract checks whether the sequencer is active.</li>
+        <li><strong>Sequencer active:</strong> the Stylus VM verifies the Plonky3 proof and settlement proceeds.</li>
+        <li><strong>Sequencer down:</strong> shadow-state recovery engages, a 3/5 multisig approval is required, and users exit via L1.</li>
+      </ol>
+    </div>
   </div>
 </section>
 
@@ -153,7 +187,7 @@ Shadow-state recovery ──▶ 3/5 multisig approval ──▶ L1 emergency exi
 
 <footer>
   <div class="wrap">
-    <p>Ferrum Auton is under active development. Contract code, verification reports, and reproducible-build workflows are maintained in the project repository.</p>
+    <p>Ferrum Auton is under active development. Contract code, verification reports, and reproducible-build workflows are maintained in the <a href="https://github.com/mubarakkebeto/ferrum-auton">project repository</a>.</p>
     <p class="tag">"The code is iron; the engine is eternal."</p>
   </div>
 </footer>
