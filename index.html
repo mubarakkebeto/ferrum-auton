@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferrum Auton — Institutional ZK-Identity for RWAs</title>
+<meta name="description" content="Ferrum Auton is a native Arbitrum Stylus protocol providing high-performance ZK-identity verification for real-world assets, built in Rust/WASM with Plonky3.">
+<style>
+  :root {
+    --bg: #0b0e13;
+    --surface: #131922;
+    --border: #232d3a;
+    --text: #e8edf3;
+    --muted: #93a1b3;
+    --accent: #e8b34b;
+    --accent-dim: #b8892f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+  header {
+    padding: 72px 0 48px;
+    border-bottom: 1px solid var(--border);
+    background: radial-gradient(ellipse at top, #1a2230 0%, var(--bg) 65%);
+  }
+  .kicker {
+    color: var(--accent);
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 44px; line-height: 1.15; font-weight: 700; margin-bottom: 16px; }
+  h1 .iron { color: var(--accent); }
+  .lede { font-size: 19px; color: var(--muted); max-width: 640px; }
+  .status {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 6px 14px;
+    border: 1px solid var(--accent-dim);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+  h2 { font-size: 26px; margin-bottom: 20px; }
+  p { color: var(--muted); margin-bottom: 14px; max-width: 700px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 8px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .card h3 { font-size: 16px; margin-bottom: 8px; color: var(--text); }
+  .card p { font-size: 14px; margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { color: var(--text); font-weight: 600; }
+  td { color: var(--muted); }
+  .flow {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    color: var(--muted);
+    overflow-x: auto;
+    white-space: pre;
+  }
+  footer { padding: 40px 0 64px; color: var(--muted); font-size: 14px; }
+  footer .tag { color: var(--accent); font-style: italic; }
+  @media (max-width: 600px) { h1 { font-size: 32px; } header { padding: 48px 0 36px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Arbitrum Stylus · Rust / WASM · Plonky3</div>
+    <h1>Ferrum <span class="iron">Auton</span></h1>
+    <p class="lede">Institutional ZK-identity verification for real-world assets — high-performance compliance rails native to Arbitrum Stylus.</p>
+    <span class="status">In development — testnet stage</span>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>What it is</h2>
+    <p>Ferrum Auton is a native Arbitrum Stylus protocol that verifies institutional identity for RWA settlement using zero-knowledge proofs, without revealing who the verified party is. Verification runs in Rust compiled to WASM on the Stylus VM, using Plonky3 STARKs over the BabyBear field for fast, cheap proof checking on-chain.</p>
+    <p>Compliance is enforced at the contract level: transfers check identity against a KYC Merkle root, respect jurisdictional limits, and fail closed into a stasis (circuit-breaker) mode if anything doesn't verify.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Core design</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>ZK compliance gate</h3>
+        <p>Plonky3/BabyBear proof verification with anonymous Merkle-membership checks and 16-bit range proofs on trade amounts — identity stays private, compliance stays provable.</p>
+      </div>
+      <div class="card">
+        <h3>Shadow-state recovery</h3>
+        <p>Every risky operation snapshots state first. If post-trade integrity checks fail, the contract rolls back; if execution errors, it enters stasis instead of crashing the cycle.</p>
+      </div>
+      <div class="card">
+        <h3>Autonomous treasury</h3>
+        <p>Self-refueling design: fee revenue splits 70/30 between treasury and owner, with heartbeat reactivation and cache bidding to keep the contract live and hot.</p>
+      </div>
+      <div class="card">
+        <h3>Governed, not trusted</h3>
+        <p>3/5 multisig governance with a 48-hour timelock and exit window. Legal declarations are bound to the contract by IPFS content ID.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Recovery flow</h2>
+    <div class="flow">User request
+   │
+   ▼
+Sequencer active? ──yes──▶ Stylus VM · Plonky3 verification ──▶ settlement
+   │
+   no
+   ▼
+Shadow-state recovery ──▶ 3/5 multisig approval ──▶ L1 emergency exit</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Technical risk posture</h2>
+    <table>
+      <tr><th>Category</th><th>Approach</th></tr>
+      <tr><td>State validation</td><td>Validity proofs — Plonky3 STARKs over the BabyBear field</td></tr>
+      <tr><td>Data availability</td><td>On-chain — public inputs posted via calldata</td></tr>
+      <tr><td>Upgradeability</td><td>Managed — 3/5 multisig with 48-hour timelock and exit window</td></tr>
+      <tr><td>Sequencer failure</td><td>Resilient — shadow-state recovery for forced L1 exit</td></tr>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Ferrum Auton is under active development. Contract code, verification reports, and reproducible-build workflows are maintained in the project repository.</p>
+    <p class="tag">"The code is iron; the engine is eternal."</p>
+  </div>
+</footer>
+
+</body>
+</html>
