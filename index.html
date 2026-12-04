@@ -202,12 +202,12 @@
     background: rgba(11,14,19,0.92); backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
   }
-  nav .wrap { display: flex; align-items: center; gap: 20px; height: 54px; }
-  nav .brand { font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto; }
+  nav .wrap { display: flex; align-items: center; gap: 18px; height: 54px; max-width: 1120px; }
+  nav .brand { font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto; white-space: nowrap; }
   nav .brand span { color: var(--accent); }
-  nav a.navlink { color: var(--muted); text-decoration: none; font-size: 14px; }
+  nav a.navlink { color: var(--muted); text-decoration: none; font-size: 14px; white-space: nowrap; }
   nav a.navlink:hover { color: var(--accent); }
-  @media (max-width: 640px) { nav a.navlink { display: none; } }
+  @media (max-width: 960px) { nav a.navlink { display: none; } }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; word-break: break-all; }
   .copybtn {
     background: var(--surface); border: 1px solid var(--border); color: var(--accent);
