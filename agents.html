@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<title>Agent Command Center — Ferrum Auton</title>
+<meta name="description" content="Ferrum Auton's agent system: an executive readiness analyst, an explainable compliance model, and an art autopilot, with a verifiable audit trail. Runs in your browser.">
+<style>
+  :root { --bg:#0b0e13; --surface:#131922; --border:#232d3a; --text:#e8edf3; --muted:#93a1b3; --accent:#e8b34b; --accent-dim:#b8892f; --ok:#40c8b4; --bad:#ff5c5c; --warn:#e8b34b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  nav { position:sticky; top:0; z-index:50; background:rgba(11,14,19,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+  nav .wrap { display:flex; align-items:center; gap:18px; height:54px; }
+  nav .brand { font-weight:700; color:var(--text); text-decoration:none; margin-right:auto; white-space:nowrap; }
+  nav .brand span { color:var(--accent); }
+  nav a.navlink { color:var(--muted); text-decoration:none; font-size:14px; white-space:nowrap; }
+  nav a.navlink:hover { color:var(--accent); }
+  @media (max-width:720px) { nav a.navlink { display:none; } }
+  header { padding:44px 0 20px; background:radial-gradient(ellipse at top, #1a2230 0%, var(--bg) 65%); }
+  .kicker { color:var(--accent); font-size:13px; letter-spacing:0.18em; text-transform:uppercase; font-weight:600; margin-bottom:10px; }
+  h1 { font-size:36px; line-height:1.15; margin-bottom:10px; }
+  h1 .iron { color:var(--accent); }
+  h2 { font-size:20px; margin:34px 0 4px; }
+  .lede { font-size:16px; color:var(--muted); max-width:760px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:14px; }
+  .grid { display:grid; gap:18px; }
+  .g2 { grid-template-columns: 300px 1fr; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width:900px) { .g2, .g3 { grid-template-columns:1fr; } }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px; }
+  .verdict { display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding:14px 18px; border:1px solid var(--border); border-radius:12px; background:var(--surface); margin-top:18px; }
+  .pill { display:inline-block; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:700; border:1px solid var(--border); }
+  .pill.ok { color:var(--ok); border-color:var(--ok); } .pill.bad { color:var(--bad); border-color:var(--bad); } .pill.wait { color:var(--warn); border-color:var(--warn); }
+  canvas#gauge { width:100%; max-width:260px; aspect-ratio:1; display:block; margin:0 auto; }
+  .area { display:grid; grid-template-columns:88px 1fr 38px; gap:10px; align-items:center; font-size:13px; margin-top:7px; color:var(--muted); }
+  .bar { height:8px; background:var(--bg); border:1px solid var(--border); border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--accent); width:0; transition:width .7s ease; }
+  .bar i.bad { background:var(--bad); } .bar i.ok { background:var(--ok); }
+  @media (prefers-reduced-motion:reduce) { .bar i { transition:none; } }
+  ol.actions { list-style:none; counter-reset:a; }
+  ol.actions li { counter-increment:a; display:grid; grid-template-columns:28px 1fr auto; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+  ol.actions li::before { content:counter(a); color:var(--accent); font-weight:700; }
+  ol.actions li:last-child { border-bottom:0; }
+  .meta { color:var(--muted); font-size:12px; font-family:ui-monospace,Menlo,monospace; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--accent); font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
+  .met { color:var(--ok); } .unmet { color:var(--bad); }
+  label { display:block; font-size:13px; color:var(--muted); margin-top:10px; }
+  label output { float:right; font-family:ui-monospace,Menlo,monospace; color:var(--text); }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .check { display:flex; gap:8px; align-items:center; margin-top:12px; font-size:14px; color:var(--text); }
+  .risk { font-size:38px; font-weight:800; line-height:1.1; }
+  .why { display:grid; grid-template-columns:150px 1fr 56px; gap:8px; align-items:center; font-size:12px; margin-top:6px; color:var(--muted); }
+  .why .bar { position:relative; } .why .bar i { position:absolute; top:0; }
+  .art img { width:100%; border-radius:10px; display:block; aspect-ratio:1; object-fit:cover; background:var(--bg); }
+  .art h3 { font-size:14px; margin:10px 0 2px; font-family:ui-monospace,Menlo,monospace; }
+  .btn { padding:8px 14px; border:1px solid var(--accent-dim); border-radius:8px; color:var(--accent); background:transparent; font:600 13px inherit; cursor:pointer; }
+  .btn:hover { background:#1a2230; }
+  .btn:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .code { font:12px ui-monospace,Menlo,monospace; color:var(--muted); background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; word-break:break-all; margin-top:6px; }
+  .note { font-size:13px; color:var(--muted); margin-top:10px; }
+  .scroll { max-height:260px; overflow:auto; }
+  footer { padding:32px 0 56px; color:var(--muted); font-size:14px; border-top:1px solid var(--border); margin-top:40px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="/">Ferrum <span>Auton</span></a>
+    <a class="navlink" href="/merkle-visualizer.html">Proof explorer</a>
+    <a class="navlink" href="/art-generator.html">Art Engine</a>
+    <a class="navlink" href="/whitepaper.html">White paper</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Agent system · transparent by design</div>
+    <h1>Agent <span class="iron">command center</span></h1>
+    <p class="lede">Three agents share one core: an analyst that scores readiness from repository evidence, a compliance model with explainable decisions, and an art autopilot. Every action is written to a hash-chained audit log you can verify below.</p>
+    <div class="verdict" role="status" aria-live="polite">
+      <span class="pill wait" id="verdict">loading…</span>
+      <span id="headline" class="sub" style="margin:0"></span>
+    </div>
+    <p id="loaderr" class="note" hidden>Could not load the agent report. Run <code>python3 tools/agents/run_all.py</code> to generate it.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2>Executive readiness</h2>
+  <p class="sub">Computed from files in the repository, not self-reported. Weighted by impact.</p>
+  <div class="grid g2">
+    <div class="card">
+      <canvas id="gauge" width="520" height="520" role="img" aria-label="Control readiness gauge"></canvas>
+      <div id="areas"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)">Next actions, best value first</h3>
+      <p class="sub">Ranked by impact divided by effort.</p>
+      <ol class="actions" id="actions"></ol>
+      <div id="notes" class="note"></div>
+    </div>
+  </div>
+  <div class="card scroll" style="margin-top:18px"><table aria-label="Controls"><thead><tr><th>Control</th><th>Area</th><th>Impact</th><th>Status</th><th>Evidence</th></tr></thead><tbody id="controls"></tbody></table></div>
+
+  <h2>Compliance lab</h2>
+  <p class="sub">A small neural network, running in your browser. Trained on <strong>synthetic</strong> data: a demonstration, not a validated KYC model.</p>
+  <div class="grid g2" style="grid-template-columns:340px 1fr">
+    <div class="card" id="lab"></div>
+    <div class="card">
+      <div id="decision" class="pill wait">—</div>
+      <div class="risk" id="risk">—</div>
+      <p class="sub">Estimated risk score (0 = low, 1 = high). Only clearly low-risk cases can be auto-approved; everything else goes to a human reviewer, and a sanctions match is a hard rule outside the model.</p>
+      <h3 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-top:8px">Why this score</h3>
+      <div id="why"></div>
+      <p class="note" id="metrics"></p>
+    </div>
+  </div>
+
+  <h2>Art autopilot</h2>
+  <p class="sub">Candidates found by a seeded evolutionary search and scored on colour, contrast, detail and exposure, calibrated to the curated collection. Heuristics, not taste: a person approves what ships.</p>
+  <div class="grid g3" id="art"></div>
+  <div class="card" style="margin-top:18px" id="pending"></div>
+
+  <h2>Audit trail</h2>
+  <p class="sub">Each entry hashes the one before it. Verification runs here with WebCrypto, not on a server.</p>
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn" id="verify" type="button">Verify chain</button>
+      <button class="btn" id="tamper" type="button">Tamper with one entry</button>
+      <span id="chain" class="pill wait" role="status" aria-live="polite">not checked</span>
+    </div>
+    <div class="code" id="head"></div>
+    <div class="scroll" style="margin-top:10px"><table aria-label="Audit log"><thead><tr><th>#</th><th>Agent</th><th>Action</th><th>Detail</th><th>Hash</th></tr></thead><tbody id="log"></tbody></table></div>
+  </div>
+</main>
+
+<footer><div class="wrap"><p>Testnet-stage prototype, not audited. Agents never hold keys: anything that signs or spends is queued for a human. <a href="/">Back to home</a></p></div></footer>
+<script src="/assets/agents.js" defer></script>
+</body>
+</html>
