@@ -276,9 +276,9 @@
     <p>Read directly from Arbitrum Sepolia when this page loads — no middleman, verify it yourself.</p>
     <div class="card">
       <h3>Ferrum Auton contract — Arbitrum Sepolia</h3>
-      <p class="mono" id="contract-address">0x4A2a90A01c750518047b2526E1da82bb48a7C163<button class="copybtn" id="copy-address" type="button">Copy</button></p>
+      <p class="mono" id="contract-address">0x3C51F32d4b3B791F9e63a2f6Cfc8e4c05DF5F5a5<button class="copybtn" id="copy-address" type="button">Copy</button></p>
       <p id="live-status">Checking on-chain…</p>
-      <p style="font-size:13px;">Status: <strong style="color:var(--text)">deployed, awaiting activation</strong> — Stylus program activations are paused chain-wide by the Arbitrum Security Council (October 2026), so calls revert until the pause lifts. <a href="https://sepolia.arbiscan.io/address/0x4A2a90A01c750518047b2526E1da82bb48a7C163">View on Arbiscan</a></p>
+      <p style="font-size:13px;">Status: <strong style="color:var(--text)">deployed, awaiting activation</strong> — Stylus program activations are paused chain-wide by the Arbitrum Security Council (October 2026), so calls revert until the pause lifts. <a href="https://sepolia.arbiscan.io/address/0x3C51F32d4b3B791F9e63a2f6Cfc8e4c05DF5F5a5">View on Arbiscan</a></p>
     </div>
   </div>
 </section>
@@ -476,7 +476,7 @@
     <h2>Roadmap</h2>
     <ul class="timeline">
       <li class="done"><strong>Assembled &amp; verified.</strong> 62 design fragments merged into one compiling Stylus contract; AMM math unit-tested; CI green on every push.</li>
-      <li class="done"><strong>Testnet deployed.</strong> Live on Arbitrum Sepolia at <span class="mono">0x4A2a90…7C163</span> — deployed, awaiting Stylus activation.</li>
+      <li class="done"><strong>Testnet deployed.</strong> Live on Arbitrum Sepolia at <span class="mono">0x3C51F3…5F5a5</span> — deployed, awaiting Stylus activation.</li>
       <li class="done"><strong>Ownership hardened.</strong> Two-step ownership transfer built in; 3-of-5 multisig signers being assembled (3 of 5 recorded).</li>
       <li><strong>Activate + initialize.</strong> The moment Arbitrum lifts the activation pause: activate the program and set the multisig as owner in one session.</li>
       <li><strong>Real ZK verification.</strong> Wire the Plonky3 compliance, Merkle-membership, and range-check circuits behind the existing fail-closed interface.</li>
@@ -496,7 +496,7 @@
     </details>
     <details>
       <summary>What does "independent and impenetrable" mean here?</summary>
-      <p>No single key can move funds or change rules (3-of-5 multisig with two-step transfer), no server whose shutdown stops the protocol, no admin backdoor, and every unfinished or unverifiable path fails closed. No system is literally impenetrable — the goal is that attacking Ferrum Auton costs more than it can ever gain, and that anyone can verify that claim on-chain.</p>
+      <p>Ownership uses a two-step transfer and is planned to move to a 3-of-5 multisig (the testnet contract is still single-owner and unaudited), there is no upgrade proxy and no server whose shutdown stops the protocol, and every unfinished or unverifiable path fails closed. No system is literally impenetrable — the goal is that attacking Ferrum Auton costs more than it can ever gain, and that anyone can verify that claim on-chain.</p>
     </details>
     <details>
       <summary>Why Rust/WASM on Stylus instead of Solidity?</summary>
@@ -565,7 +565,7 @@
   // Copy contract address
   var copyBtn = document.getElementById('copy-address');
   if (copyBtn) copyBtn.addEventListener('click', function () {
-    var addr = '0x4A2a90A01c750518047b2526E1da82bb48a7C163';
+    var addr = '0x3C51F32d4b3B791F9e63a2f6Cfc8e4c05DF5F5a5';
     if (navigator.clipboard) navigator.clipboard.writeText(addr).then(function () {
       copyBtn.textContent = 'Copied';
       setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
@@ -575,7 +575,7 @@
   // Live on-chain status from Arbitrum Sepolia public RPC
   var el = document.getElementById('live-status');
   var RPC = 'https://sepolia-rollup.arbitrum.io/rpc';
-  var ADDR = '0x4A2a90A01c750518047b2526E1da82bb48a7C163';
+  var ADDR = '0x3C51F32d4b3B791F9e63a2f6Cfc8e4c05DF5F5a5';
   function rpc(method, params) {
     return fetch(RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params }) })
