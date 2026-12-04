@@ -33,7 +33,61 @@
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     line-height: 1.6;
+    overflow-x: hidden;
   }
+  #bg-canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none; opacity: 0.55;
+  }
+  .aurora {
+    position: fixed; inset: -20% -10% auto -10%; height: 70vh; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 20%, rgba(232,179,75,0.14), transparent 60%),
+      radial-gradient(ellipse 50% 45% at 80% 10%, rgba(88,140,255,0.12), transparent 60%),
+      radial-gradient(ellipse 45% 40% at 55% 40%, rgba(64,200,180,0.08), transparent 60%);
+    filter: blur(10px);
+    animation: aurora-drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes aurora-drift {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to   { transform: translate3d(2%, 2%, 0) scale(1.06); }
+  }
+  header, section, footer, nav { position: relative; z-index: 1; }
+  .card {
+    background: linear-gradient(160deg, rgba(26,34,48,0.92), rgba(19,25,34,0.92));
+    backdrop-filter: blur(6px);
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-dim);
+    box-shadow: 0 10px 32px rgba(0,0,0,0.45), 0 0 0 1px rgba(232,179,75,0.08);
+  }
+  h1 {
+    background: linear-gradient(92deg, #f5f7fa 10%, #e8b34b 55%, #f5f7fa 95%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    letter-spacing: -0.01em;
+  }
+  h1 .iron { -webkit-text-fill-color: transparent; }
+  .manifesto {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 24px; line-height: 1.55; color: var(--text);
+    border-left: 3px solid var(--accent);
+    padding-left: 22px; margin: 8px 0 20px; max-width: 720px;
+  }
+  .manifesto em { color: var(--accent); }
+  .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 10px; }
+  .pillar {
+    border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    background: linear-gradient(170deg, rgba(19,25,34,0.9), rgba(11,14,19,0.9));
+  }
+  .pillar .num { font-family: Georgia, serif; font-size: 28px; color: var(--accent); }
+  .pillar h3 { font-size: 15px; margin: 6px 0; }
+  .pillar p { font-size: 13px; margin: 0; }
+  .btn { transition: transform .2s ease, background .2s ease, box-shadow .2s ease; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(232,179,75,0.15); }
+  @media (prefers-reduced-motion: reduce) { .aurora { animation: none; } }
   .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
   header {
     padding: 72px 0 48px;
@@ -154,6 +208,8 @@
 </style>
 </head>
 <body>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Main">
   <div class="wrap">
@@ -173,12 +229,27 @@
     <h1>Ferrum <span class="iron">Auton</span></h1>
     <p class="lede">Institutional ZK-identity verification for real-world assets — designed as high-performance compliance rails native to Arbitrum Stylus.</p>
     <span class="status">In development — testnet stage</span>
+    <p class="manifesto" style="margin-top:28px;">Ferrum Auton is <em>autonomous development</em> — iron that thinks, proof that speaks, a machine built to need no master and answer to mathematics alone.</p>
     <div class="links">
       <a class="btn" href="https://github.com/mubarakkebeto/ferrum-auton">View the code on GitHub</a>
       <a class="btn" href="/whitepaper.html">Read the white paper</a>
     </div>
   </div>
 </header>
+
+<section id="vision">
+  <div class="wrap reveal">
+    <h2>Forged, not funded</h2>
+    <p class="manifesto">We are building the rails where identity is <em>proven, not surrendered</em> — where a machine verifies the truth about you without ever learning who you are. Science-level rigor. Art-level craft. Iron-level resolve.</p>
+    <div class="pillars">
+      <div class="pillar"><div class="num">Fe</div><h3>Iron</h3><p>Fail-closed by default. What cannot be proven does not execute. Strength is saying no.</p></div>
+      <div class="pillar"><div class="num">∑</div><h3>Mathematics</h3><p>Plonky3 STARKs over the BabyBear field — proofs checked on-chain in milliseconds, trust replaced by verification.</p></div>
+      <div class="pillar"><div class="num">∞</div><h3>Autonomy</h3><p>Self-refueling treasury, heartbeat reactivation, shadow-state recovery. Built to outlive its builders.</p></div>
+      <div class="pillar"><div class="num">⚖</div><h3>Sovereignty</h3><p>3-of-5 multisig governance, timelocked changes, legal declarations bound by content hash. No master key exists.</p></div>
+    </div>
+    <p style="margin-top:20px;">This is autonomous development: technology with a spine, art with a proof, ambition with a receipt — every claim on this page is checkable on-chain or in the open repository.</p>
+  </div>
+</section>
 
 <section id="status">
   <div class="wrap reveal">
@@ -358,6 +429,49 @@
   </div>
 </footer>
 
+<script>
+(function () {
+  // Particle network background — nodes & proof-links drifting in deep space
+  var canvas = document.getElementById('bg-canvas');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (canvas && !reduced) {
+    var ctx = canvas.getContext('2d');
+    var W, H, nodes = [], N = 70;
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize(); window.addEventListener('resize', resize);
+    for (var i = 0; i < N; i++) nodes.push({
+      x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+      r: Math.random() * 1.6 + 0.4, gold: Math.random() < 0.25
+    });
+    (function tick() {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < nodes.length; i++) {
+        var a = nodes[i];
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > W) a.vx *= -1;
+        if (a.y < 0 || a.y > H) a.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.fillStyle = a.gold ? 'rgba(232,179,75,0.7)' : 'rgba(147,161,179,0.55)';
+        ctx.fill();
+        for (var j = i + 1; j < nodes.length; j++) {
+          var b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d = dx * dx + dy * dy;
+          if (d < 15000) {
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = 'rgba(120,140,170,' + (0.14 * (1 - d / 15000)) + ')';
+            ctx.lineWidth = 0.6; ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(tick);
+    })();
+  }
+})();
+</script>
 <script>
 (function () {
   // Copy contract address
