@@ -151,8 +151,9 @@ Status: In development (testnet stage). This document describes the protocol des
 <h2>5. Implementation status</h2>
 <p>As of December 2026:</p>
 <ul>
-<li><strong>Contract:</strong> Rust/Stylus, 21 storage fields, 26 public methods, exported ABI. Compiles to an 83,206-byte release WASM under the pinned toolchain; unit tests pass.</li>
-<li><strong>Testnet deployment:</strong> Deployed to Arbitrum Sepolia at <code>0x6FFEB5c287ddA65d6ed8Dec5E34797FC15E7C46f</code> (2026-12-03). Deployed but <strong>not activated</strong> — see the activation pause below. Ownership hardening (two-step transfer toward a 3/5 multisig) is included in this build; see <code>docs/multisig-plan.md</code>.</li>
+<li><strong>Contract:</strong> Rust/Stylus, 22 storage fields, 29 public methods, exported ABI. Compiles under the pinned toolchain; unit tests pass (AMM math + ZK verifier).</li>
+<li><strong>ZK verifier v1:</strong> Hash-based Merkle-membership verification is implemented and tested: the contract stores a KYC Merkle root (owner-set), and <code>verify_identity</code> checks <code>leaf || index || path</code> proofs with keccak256, failing closed on any malformed input. This proves membership in the verified set without revealing real-world identity. Full Plonky3 STARK verification (hiding even the leaf) is Phase 2 and not yet implemented.</li>
+<li><strong>Testnet deployment:</strong> Deployed to Arbitrum Sepolia at <code>0x2917Bd2f1019Db7D22BB9E3E6dcf5F4eb7608F8c</code> (2026-12-03). Deployed but <strong>not activated</strong> — see the activation pause below. Ownership hardening (two-step transfer toward a 3/5 multisig) is included; see <code>docs/multisig-plan.md</code>.</li>
 <li><strong>Solidity companions:</strong> <code>HelloArbitrum</code> (message contract) and <code>SolidityVault</code> (calls into Rust compute) compile under solc 0.8.20.</li>
 <li><strong>Frontend:</strong> A Wagmi-based React component targeting the FerrumAuton ABI, pointed at the Arbitrum Sepolia testnet deployment above.</li>
 <li><strong>Analytics:</strong> Dune SQL queries for daily/cumulative fee revenue are drafted; they reference a placeholder contract address and will return real data only after deployment.</li>
