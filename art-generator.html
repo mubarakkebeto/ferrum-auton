@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://sepolia-rollup.arbitrum.io; base-uri 'self'; form-action 'none'">
+<title>Ferrum Art Engine — Generative Art Studio</title>
+<meta name="description" content="Create your own Ferrum Auton generative artwork: constellations, lattices, Merkle trees and sovereign rings, forged from a seed you control. Export for phone, desktop, and web.">
+<meta property="og:title" content="Ferrum Art Engine — Generative Art Studio">
+<meta property="og:description" content="Forge your own iron constellation. Deterministic generative art from the Ferrum Auton design language.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ferrumauton.com/art-generator.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e13'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23e8b34b' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg:#0b0e13; --surface:#131922; --border:#232d3a; --text:#e8edf3; --muted:#93a1b3; --accent:#e8b34b; --accent-dim:#b8892f; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 24px; }
+  nav { position:sticky; top:0; z-index:50; background:rgba(11,14,19,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+  nav .wrap { display:flex; align-items:center; gap:20px; height:54px; }
+  nav .brand { font-weight:700; color:var(--text); text-decoration:none; margin-right:auto; }
+  nav .brand span { color:var(--accent); }
+  nav a.navlink { color:var(--muted); text-decoration:none; font-size:14px; }
+  nav a.navlink:hover { color:var(--accent); }
+  header { padding:56px 0 32px; background:radial-gradient(ellipse at top, #1a2230 0%, var(--bg) 65%); }
+  .kicker { color:var(--accent); font-size:13px; letter-spacing:0.18em; text-transform:uppercase; font-weight:600; margin-bottom:12px; }
+  h1 { font-size:40px; line-height:1.15; margin-bottom:12px; }
+  h1 .iron { color:var(--accent); }
+  .lede { font-size:18px; color:var(--muted); max-width:680px; }
+  .studio { display:grid; grid-template-columns: 340px 1fr; gap:22px; padding:28px 0 56px; }
+  @media (max-width: 860px) { .studio { grid-template-columns: 1fr; } }
+  .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; }
+  .panel h3 { font-size:14px; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); margin:18px 0 10px; }
+  .panel h3:first-child { margin-top:0; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  select, input[type="text"], input[type="number"] { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 10px; font-size:14px; }
+  input[type="range"] { width:100%; accent-color:var(--accent); }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  .btn { display:inline-block; padding:10px 16px; border:1px solid var(--accent-dim); border-radius:8px; color:var(--accent); background:transparent; text-decoration:none; font-size:14px; font-weight:600; cursor:pointer; text-align:center; }
+  .btn:hover { background:#1a2230; }
+  .btn.primary { background:var(--accent); color:#0b0e13; border-color:var(--accent); }
+  .btn.primary:hover { background:#f0c264; }
+  .btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .stage { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; }
+  canvas#art { width:100%; height:auto; border-radius:10px; display:block; background:#0b0e13; }
+  .stagebar { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .note { font-size:13px; color:var(--muted); margin-top:12px; }
+  .seedline { font-family:ui-monospace,Menlo,monospace; font-size:12px; color:var(--muted); margin-top:10px; word-break:break-all; }
+  .pro { border:1px solid var(--accent-dim); border-radius:12px; padding:16px; margin-top:18px; background:linear-gradient(160deg, rgba(232,179,75,0.08), rgba(19,25,34,0.6)); }
+  .pro h3 { color:var(--accent); margin-top:0; }
+  footer { padding:36px 0 56px; color:var(--muted); font-size:14px; border-top:1px solid var(--border); }
+  a { color:var(--accent); }
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="/">Ferrum <span>Auton</span></a>
+    <a class="navlink" href="/#art">Art Vault</a>
+    <a class="navlink" href="/whitepaper.html">White paper</a>
+    <a class="navlink" href="https://github.com/mubarakkebeto/ferrum-auton">GitHub</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Ferrum Art Engine · Commercial Studio</div>
+    <h1>Forge your own <span class="iron">iron constellation</span></h1>
+    <p class="lede">Six generative engines from the Ferrum Auton design language. Every artwork is deterministic — the same seed always forges the same piece, so your creation is uniquely, provably yours.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="studio">
+    <div class="panel" aria-label="Generator controls">
+      <h3>Engine</h3>
+      <select id="engine">
+        <option value="constellation">Iron Constellation</option>
+        <option value="aurora">Aurora Forge</option>
+        <option value="lattice">Proof Lattice</option>
+        <option value="merkle">Golden Merkle</option>
+        <option value="rings">Sovereign Rings</option>
+        <option value="shards">Stasis Shards</option>
+      </select>
+
+      <h3>Seed</h3>
+      <div class="row">
+        <input type="text" id="seed" value="ferrum-001" aria-label="Seed">
+        <button class="btn" id="random-seed" type="button">Random</button>
+      </div>
+
+      <h3>Palette</h3>
+      <select id="palette">
+        <option value="sovereign">Sovereign Gold</option>
+        <option value="deepsea">Deep Sea Signal</option>
+        <option value="ember">Ember Forge</option>
+        <option value="violet">Violet Proof</option>
+        <option value="mono">Monochrome Iron</option>
+      </select>
+
+      <h3>Composition</h3>
+      <label for="density">Density <span id="density-val">60</span></label>
+      <input type="range" id="density" min="10" max="160" value="60">
+      <label for="glow">Glow <span id="glow-val">50</span></label>
+      <input type="range" id="glow" min="0" max="100" value="50">
+      <label for="grain">Film grain <span id="grain-val">25</span></label>
+      <input type="range" id="grain" min="0" max="100" value="25">
+
+      <h3>Motivational inscription</h3>
+      <select id="quote">
+        <option value="">None</option>
+        <option>Every node a witness. Every link a proof.</option>
+        <option>Heat becomes light. Light becomes law.</option>
+        <option>Truth has a geometry.</option>
+        <option>One root. Every leaf accounted for.</option>
+        <option>No center holds the key. The rings hold each other.</option>
+        <option>When in doubt, freeze. Iron remembers.</option>
+        <option>The code is iron; the engine is eternal.</option>
+      </select>
+
+      <h3>Canvas</h3>
+      <select id="size">
+        <option value="square">Square 2048×2048</option>
+        <option value="phone">Phone 1290×2796</option>
+        <option value="desktop">Desktop 2560×1440</option>
+      </select>
+
+      <div class="pro">
+        <h3>Pro export</h3>
+        <p class="note" style="margin-top:0;">Preview is free at web size. <strong style="color:var(--text)">Pro</strong> unlocks full-resolution PNG export (up to 2560px) with a commercial license for your devices, streams, and websites.</p>
+        <a class="btn primary" href="/#art" style="display:block;margin-top:10px;">Get Pro — via the Art Vault</a>
+        <p class="note">Checkout activates with payment processing. <a href="/art-license.html">License terms</a>.</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <canvas id="art" width="1024" height="1024" aria-label="Generated artwork preview"></canvas>
+      <div class="stagebar">
+        <button class="btn primary" id="forge" type="button">Forge artwork</button>
+        <button class="btn" id="download" type="button">Download preview (1024px)</button>
+        <button class="btn" id="download-pro" type="button" disabled title="Full resolution unlocks with Pro">Download full-res (Pro)</button>
+      </div>
+      <p class="seedline" id="seedline"></p>
+      <p class="note">Deterministic: same engine + seed + settings = same artwork, forever. Share your seed to prove authorship of a piece.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Ferrum Art Engine — part of the Ferrum Auton project. Artworks you generate are yours under the <a href="/art-license.html">Art License</a> matching your purchase tier. <a href="/">Back to ferrumauton.com</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  // Deterministic PRNG (mulberry32) seeded from a string hash (xmur3)
+  function xmur3(str) {
+    var h = 1779033703 ^ str.length;
+    for (var i = 0; i < str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    return function () {
+      h = Math.imul(h ^ (h >>> 16), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      return (h ^= h >>> 16) >>> 0;
+    };
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var PALETTES = {
+    sovereign: { bg: "#0b0e13", a: "#e8b34b", b: "#93a1b3", c: "#588cff", d: "#40c8b4" },
+    deepsea:   { bg: "#04121e", a: "#40c8b4", b: "#7fb2d9", c: "#2e6fd8", d: "#bfe9ff" },
+    ember:     { bg: "#160b06", a: "#ff9a3c", b: "#e8b34b", c: "#ff5a3c", d: "#ffd9a0" },
+    violet:    { bg: "#0e0718", a: "#b78cff", b: "#7a5cff", c: "#ff7ad9", d: "#d9c8ff" },
+    mono:      { bg: "#0a0a0a", a: "#f2f2f2", b: "#9a9a9a", c: "#5a5a5a", d: "#d9d9d9" }
+  };
+  var SIZES = { square: [2048, 2048], phone: [1290, 2796], desktop: [2560, 1440] };
+
+  var canvas = document.getElementById("art");
+  var ctx = canvas.getContext("2d");
+
+  function hexA(hex, alpha) {
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha + ")";
+  }
+
+  function auroraBase(w, h, pal, glow, rnd) {
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h);
+    var spots = [[0.25, 0.2, pal.a], [0.8, 0.15, pal.c], [0.55, 0.75, pal.d], [0.15, 0.8, pal.b]];
+    spots.forEach(function (s) {
+      var r = Math.max(w, h) * (0.45 + rnd() * 0.25);
+      var g = ctx.createRadialGradient(s[0] * w, s[1] * h, 0, s[0] * w, s[1] * h, r);
+      g.addColorStop(0, hexA(s[2], 0.10 + glow * 0.0035));
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    });
+  }
+
+  function grain(w, h, amount, rnd) {
+    if (!amount) return;
+    var n = Math.floor(w * h * amount / 900);
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    for (var i = 0; i < n; i++) ctx.fillRect(rnd() * w, rnd() * h, 1.3, 1.3);
+    ctx.fillStyle = "rgba(0,0,0,0.10)";
+    for (var j = 0; j < n; j++) ctx.fillRect(rnd() * w, rnd() * h, 1.3, 1.3);
+  }
+
+  function inscription(w, h, text, pal) {
+    if (!text) return;
+    ctx.save();
+    ctx.font = "italic " + Math.round(w * 0.028) + "px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = hexA(pal.a, 0.92);
+    ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 12;
+    ctx.fillText('"' + text + '"', w / 2, h * 0.93);
+    ctx.restore();
+  }
+
+  var ENGINES = {
+    constellation: function (w, h, pal, density, glow, rnd) {
+      auroraBase(w, h, pal, glow, rnd);
+      var pts = [], i, j;
+      for (i = 0; i < density * 2.2; i++) pts.push({ x: rnd() * w, y: rnd() * h, g: rnd() < 0.28, r: 1 + rnd() * 2.6 });
+      var maxd = w * 0.16;
+      ctx.lineWidth = 1;
+      for (i = 0; i < pts.length; i++) for (j = i + 1; j < pts.length; j++) {
+        var dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < maxd) { ctx.strokeStyle = hexA(pal.b, 0.16 * (1 - d / maxd)); ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke(); }
+      }
+      pts.forEach(function (p) {
+        ctx.fillStyle = hexA(p.g ? pal.a : pal.b, 0.12);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, 7); ctx.fill();
+        ctx.fillStyle = hexA(p.g ? pal.a : pal.b, 0.95);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+      });
+    },
+    aurora: function (w, h, pal, density, glow, rnd) {
+      auroraBase(w, h, pal, glow + 20, rnd);
+      var lines = 6 + Math.floor(density / 8);
+      for (var k = 0; k < lines; k++) {
+        var baseY = h * (0.15 + k * 0.7 / lines), amp = 14 + rnd() * 40, freq = 1 + rnd() * 2, ph = rnd() * 7;
+        ctx.strokeStyle = hexA(k % 2 ? pal.d : pal.a, 0.5); ctx.lineWidth = 2; ctx.beginPath();
+        for (var x = 0; x <= w; x += 6) {
+          var y = baseY + amp * Math.sin(freq * 6.283 * x / w + ph);
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    },
+    lattice: function (w, h, pal, density, glow, rnd) {
+      auroraBase(w, h, pal, glow, rnd);
+      var cols = 6 + Math.floor(density / 10), rows = Math.max(4, Math.floor(cols * h / w));
+      var nodes = {}, r, c;
+      for (r = 0; r < rows; r++) for (c = 0; c < cols; c++)
+        nodes[r + "," + c] = { x: (c + 0.5) * w / cols + (rnd() - 0.5) * 28, y: (r + 0.5) * h / rows + (rnd() - 0.5) * 28 };
+      ctx.lineWidth = 1;
+      Object.keys(nodes).forEach(function (key) {
+        var p = key.split(",").map(Number), n = nodes[key];
+        [[0, 1], [1, 0], [1, 1]].forEach(function (d) {
+          var m = nodes[(p[0] + d[0]) + "," + (p[1] + d[1])];
+          if (m) { ctx.strokeStyle = hexA(pal.c, 0.25); ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.stroke(); }
+        });
+      });
+      Object.keys(nodes).forEach(function (key) {
+        var n = nodes[key], s = 5 + rnd() * 7;
+        ctx.strokeStyle = hexA(rnd() < 0.22 ? pal.a : pal.c, 0.85); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(n.x, n.y - s); ctx.lineTo(n.x + s, n.y); ctx.lineTo(n.x, n.y + s); ctx.lineTo(n.x - s, n.y); ctx.closePath(); ctx.stroke();
+      });
+    },
+    merkle: function (w, h, pal, density, glow, rnd) {
+      auroraBase(w, h, pal, glow, rnd);
+      var depth = 5 + Math.floor(density / 30), levels = [], lvl, i;
+      for (lvl = 0; lvl < depth; lvl++) {
+        var n = Math.pow(2, lvl), ys = h * (0.14 + lvl * 0.72 / depth), arr = [];
+        for (i = 0; i < n; i++) arr.push({ x: (i + 0.5) * w / n, y: ys });
+        levels.push(arr);
+      }
+      ctx.lineWidth = 1;
+      for (lvl = 0; lvl < depth - 1; lvl++) levels[lvl].forEach(function (p, idx) {
+        [2 * idx, 2 * idx + 1].forEach(function (ch) {
+          var c = levels[lvl + 1][ch];
+          ctx.strokeStyle = hexA(pal.d, 0.28); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+        });
+      });
+      levels.forEach(function (arr, l) {
+        arr.forEach(function (p) {
+          var r = Math.max(3, 16 - l * 2);
+          ctx.strokeStyle = hexA(l === 0 ? pal.a : pal.d, 0.9); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.stroke();
+        });
+      });
+    },
+    rings: function (w, h, pal, density, glow, rnd) {
+      auroraBase(w, h, pal, glow, rnd);
+      var cx = w / 2, cy = h * 0.46, count = 8 + Math.floor(density / 6);
+      for (var i = 0; i < count; i++) {
+        var r = (i + 1) * Math.min(w, h) * 0.045, start = rnd() * 7;
+        ctx.strokeStyle = hexA(i % 3 === 0 ? pal.a : pal.b, Math.max(0.12, 0.75 - i * 0.04));
+        ctx.lineWidth = 3; ctx.beginPath();
+        ctx.arc(cx, cy, r, start, start + 2.4 + rnd() * 3.2); ctx.stroke();
+      }
+      ctx.fillStyle = pal.a; ctx.beginPath(); ctx.arc(cx, cy, 10, 0, 7); ctx.fill();
+    },
+    shards: function (w, h, pal, density, glow, rnd) {
+      auroraBase(w, h, pal, glow, rnd);
+      var n = Math.floor(density * 0.8);
+      for (var i = 0; i < n; i++) {
+        var x = rnd() * w, y = rnd() * h, s = 14 + rnd() * 80, ang = rnd() * 6.283;
+        var col = rnd() < 0.3 ? pal.a : (rnd() < 0.5 ? pal.b : pal.c);
+        ctx.strokeStyle = hexA(col, 0.25 + rnd() * 0.45); ctx.lineWidth = 2; ctx.beginPath();
+        for (var k = 0; k < 3; k++) {
+          var px = x + s * Math.cos(ang + k * 2.1), py = y + s * Math.sin(ang + k * 2.1);
+          k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.stroke();
+      }
+    }
+  };
+
+  function settings() {
+    return {
+      engine: document.getElementById("engine").value,
+      seed: document.getElementById("seed").value || "ferrum",
+      palette: document.getElementById("palette").value,
+      density: +document.getElementById("density").value,
+      glow: +document.getElementById("glow").value,
+      grainAmt: +document.getElementById("grain").value,
+      quote: document.getElementById("quote").value,
+      size: document.getElementById("size").value
+    };
+  }
+
+  function render(targetW, targetH) {
+    var s = settings(), pal = PALETTES[s.palette];
+    canvas.width = targetW; canvas.height = targetH;
+    var rnd = mulberry32(xmur3(s.seed + "|" + s.engine + "|" + s.palette)());
+    ENGINES[s.engine](targetW, targetH, pal, s.density, s.glow, rnd);
+    grain(targetW, targetH, s.grainAmt, rnd);
+    inscription(targetW, targetH, s.quote, pal);
+    document.getElementById("seedline").textContent =
+      "Seed: " + s.seed + " · Engine: " + s.engine + " · Palette: " + s.palette +
+      " · Density: " + s.density + " · Glow: " + s.glow + " · Grain: " + s.grainAmt;
+  }
+
+  function preview() {
+    var s = settings(), sz = SIZES[s.size], scale = 1024 / Math.max(sz[0], sz[1]);
+    render(Math.round(sz[0] * scale), Math.round(sz[1] * scale));
+  }
+
+  ["density", "glow", "grain"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function (e) {
+      document.getElementById(id + "-val").textContent = e.target.value;
+    });
+  });
+  ["engine", "palette", "quote", "size"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", preview);
+  });
+  document.getElementById("seed").addEventListener("change", preview);
+  document.getElementById("forge").addEventListener("click", preview);
+  document.getElementById("random-seed").addEventListener("click", function () {
+    document.getElementById("seed").value = "ferrum-" + Math.random().toString(36).slice(2, 8);
+    preview();
+  });
+  document.getElementById("download").addEventListener("click", function () {
+    var a = document.createElement("a");
+    var s = settings();
+    a.download = "ferrum-" + s.engine + "-" + s.seed + "-preview.png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  });
+
+  preview();
+})();
+</script>
+</body>
+</html>
