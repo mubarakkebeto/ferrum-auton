@@ -276,9 +276,9 @@
     <p>Read directly from Arbitrum Sepolia when this page loads — no middleman, verify it yourself.</p>
     <div class="card">
       <h3>Ferrum Auton contract — Arbitrum Sepolia</h3>
-      <p class="mono" id="contract-address">0x6FFEB5c287ddA65d6ed8Dec5E34797FC15E7C46f<button class="copybtn" id="copy-address" type="button">Copy</button></p>
+      <p class="mono" id="contract-address">0x2917Bd2f1019Db7D22BB9E3E6dcf5F4eb7608F8c<button class="copybtn" id="copy-address" type="button">Copy</button></p>
       <p id="live-status">Checking on-chain…</p>
-      <p style="font-size:13px;">Status: <strong style="color:var(--text)">deployed, awaiting activation</strong> — Stylus program activations are paused chain-wide by the Arbitrum Security Council (October 2026), so calls revert until the pause lifts. <a href="https://sepolia.arbiscan.io/address/0x6FFEB5c287ddA65d6ed8Dec5E34797FC15E7C46f">View on Arbiscan</a></p>
+      <p style="font-size:13px;">Status: <strong style="color:var(--text)">deployed, awaiting activation</strong> — Stylus program activations are paused chain-wide by the Arbitrum Security Council (October 2026), so calls revert until the pause lifts. <a href="https://sepolia.arbiscan.io/address/0x2917Bd2f1019Db7D22BB9E3E6dcf5F4eb7608F8c">View on Arbiscan</a></p>
     </div>
   </div>
 </section>
@@ -476,7 +476,7 @@
     <h2>Roadmap</h2>
     <ul class="timeline">
       <li class="done"><strong>Assembled &amp; verified.</strong> 62 design fragments merged into one compiling Stylus contract; AMM math unit-tested; CI green on every push.</li>
-      <li class="done"><strong>Testnet deployed.</strong> Live on Arbitrum Sepolia at <span class="mono">0x6FFEB5…E7C46f</span> — deployed, awaiting Stylus activation.</li>
+      <li class="done"><strong>Testnet deployed.</strong> Live on Arbitrum Sepolia at <span class="mono">0x2917Bd…08F8c</span> — deployed, awaiting Stylus activation.</li>
       <li class="done"><strong>Ownership hardened.</strong> Two-step ownership transfer built in; 3-of-5 multisig signers being assembled (3 of 5 recorded).</li>
       <li><strong>Activate + initialize.</strong> The moment Arbitrum lifts the activation pause: activate the program and set the multisig as owner in one session.</li>
       <li><strong>Real ZK verification.</strong> Wire the Plonky3 compliance, Merkle-membership, and range-check circuits behind the existing fail-closed interface.</li>
@@ -565,7 +565,7 @@
   // Copy contract address
   var copyBtn = document.getElementById('copy-address');
   if (copyBtn) copyBtn.addEventListener('click', function () {
-    var addr = '0x6FFEB5c287ddA65d6ed8Dec5E34797FC15E7C46f';
+    var addr = '0x2917Bd2f1019Db7D22BB9E3E6dcf5F4eb7608F8c';
     if (navigator.clipboard) navigator.clipboard.writeText(addr).then(function () {
       copyBtn.textContent = 'Copied';
       setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
@@ -575,7 +575,7 @@
   // Live on-chain status from Arbitrum Sepolia public RPC
   var el = document.getElementById('live-status');
   var RPC = 'https://sepolia-rollup.arbitrum.io/rpc';
-  var ADDR = '0x6FFEB5c287ddA65d6ed8Dec5E34797FC15E7C46f';
+  var ADDR = '0x2917Bd2f1019Db7D22BB9E3E6dcf5F4eb7608F8c';
   function rpc(method, params) {
     return fetch(RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params }) })
