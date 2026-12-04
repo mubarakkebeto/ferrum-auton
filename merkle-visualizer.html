@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<title>Merkle Proof Explorer — Ferrum Auton</title>
+<meta name="description" content="Explore Ferrum Auton's caller-bound Merkle identity proofs in 3D: build a proof, watch it fold to the root, and see tampering get rejected. Runs entirely in your browser.">
+<style>
+  :root { --bg:#0b0e13; --surface:#131922; --border:#232d3a; --text:#e8edf3; --muted:#93a1b3; --accent:#e8b34b; --accent-dim:#b8892f; --ok:#40c8b4; --bad:#ff5c5c; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 24px; }
+  nav { position:sticky; top:0; z-index:50; background:rgba(11,14,19,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+  nav .wrap { display:flex; align-items:center; gap:20px; height:54px; }
+  nav .brand { font-weight:700; color:var(--text); text-decoration:none; margin-right:auto; }
+  nav .brand span { color:var(--accent); }
+  nav a.navlink { color:var(--muted); text-decoration:none; font-size:14px; }
+  nav a.navlink:hover { color:var(--accent); }
+  header { padding:48px 0 24px; background:radial-gradient(ellipse at top, #1a2230 0%, var(--bg) 65%); }
+  .kicker { color:var(--accent); font-size:13px; letter-spacing:0.18em; text-transform:uppercase; font-weight:600; margin-bottom:12px; }
+  h1 { font-size:38px; line-height:1.15; margin-bottom:12px; }
+  h1 .iron { color:var(--accent); }
+  .lede { font-size:17px; color:var(--muted); max-width:720px; }
+  .studio { display:grid; grid-template-columns: 360px 1fr; gap:22px; padding:24px 0 40px; }
+  @media (max-width: 880px) { .studio { grid-template-columns: 1fr; } }
+  .panel, .stage { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; }
+  .panel h3 { font-size:13px; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); margin:16px 0 8px; }
+  .panel h3:first-child { margin-top:0; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  select, input[type="text"] { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 10px; font:13px ui-monospace,Menlo,monospace; }
+  input[type="range"] { width:100%; accent-color:var(--accent); }
+  .check { display:flex; gap:8px; align-items:center; font-size:14px; color:var(--text); margin:12px 0 0; }
+  .row { display:flex; gap:8px; margin-top:12px; }
+  .btn { padding:9px 14px; border:1px solid var(--accent-dim); border-radius:8px; color:var(--accent); background:transparent; font:600 14px inherit; cursor:pointer; }
+  .btn:hover { background:#1a2230; }
+  canvas#tree3d { width:100%; height:460px; display:block; border-radius:10px; background:radial-gradient(ellipse at 50% 30%, #172030, #0b0e13 70%); cursor:grab; touch-action:none; }
+  canvas#tree3d:active { cursor:grabbing; }
+  canvas#tree3d:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .badge { display:inline-block; padding:5px 12px; border-radius:999px; font-size:13px; font-weight:600; border:1px solid var(--border); margin-top:14px; }
+  .badge.ok { color:var(--ok); border-color:var(--ok); }
+  .badge.bad { color:var(--bad); border-color:var(--bad); }
+  .badge.wait { color:var(--muted); }
+  .lvl { display:grid; grid-template-columns: 64px 1fr 150px; gap:10px; align-items:center; margin-top:8px; font-size:13px; }
+  .lname { color:var(--muted); }
+  .bar { height:8px; background:var(--bg); border-radius:4px; overflow:hidden; border:1px solid var(--border); }
+  .bar i { display:block; height:100%; width:0; background:var(--accent); transition:width .5s ease; }
+  .bar i.ok { background:var(--accent); }
+  .bar i.bad { background:var(--bad); }
+  @media (prefers-reduced-motion: reduce) { .bar i { transition:none; } }
+  code { font:12px ui-monospace,Menlo,monospace; color:var(--muted); }
+  .out { font:12px ui-monospace,Menlo,monospace; color:var(--muted); word-break:break-all; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-top:4px; }
+  .note { font-size:13px; color:var(--muted); margin-top:12px; }
+  footer { padding:32px 0 56px; color:var(--muted); font-size:14px; border-top:1px solid var(--border); }
+  a { color:var(--accent); }
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="/">Ferrum <span>Auton</span></a>
+    <a class="navlink" href="/whitepaper.html">White paper</a>
+    <a class="navlink" href="https://github.com/mubarakkebeto/ferrum-auton">GitHub</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Interactive · runs in your browser</div>
+    <h1>Merkle <span class="iron">proof explorer</span></h1>
+    <p class="lede">Ferrum Auton's identity check is Merkle membership: a commitment tied to your address is folded up a tree and compared to a stored root. Pick a member, watch the proof climb to the root, then tamper with it.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="studio">
+    <section class="panel" aria-label="Controls">
+      <h3>Claim</h3>
+      <label for="idx">Leaf position</label>
+      <select id="idx"></select>
+      <label for="acct">Account (20 bytes)</label>
+      <input type="text" id="acct" spellcheck="false" autocomplete="off">
+      <label for="salt">Salt (32 bytes)</label>
+      <input type="text" id="salt" spellcheck="false" autocomplete="off">
+      <label class="check"><input type="checkbox" id="tamper"> Flip one bit of the salt (tamper)</label>
+
+      <h3>Fold</h3>
+      <label for="step">Step <span id="stepval"></span></label>
+      <input type="range" id="step" min="0" max="3" value="3">
+      <div class="row">
+        <button class="btn" id="play" type="button">Play</button>
+        <label class="check" style="margin:0 0 0 auto"><input type="checkbox" id="spin"> Auto-rotate</label>
+      </div>
+
+      <h3>Registered root</h3>
+      <div class="out" id="root"></div>
+      <h3>Proof bytes</h3>
+      <div class="out" id="proof"></div>
+      <div class="row"><button class="btn" id="copy" type="button">Copy proof</button></div>
+      <p class="note">Format: <code>salt(32) ‖ index(32) ‖ siblings(32 each)</code>, as accepted by the contract's <code>verify_identity</code>. This demo uses a fixed sample set of 8 members; it is not connected to any chain.</p>
+    </section>
+
+    <section class="stage" aria-label="3D tree">
+      <canvas id="tree3d" tabindex="0" role="img" aria-label="3D Merkle tree. Drag or use arrow keys to rotate. Gold nodes are the proof path, teal nodes are siblings, red means the path diverges from the registered root."></canvas>
+      <p id="nowebgl" class="note" hidden>3D needs WebGL, which isn't available in this browser. The proof and hashes below still work.</p>
+      <div id="status" class="badge wait" role="status" aria-live="polite"></div>
+      <div id="rows" style="margin-top:14px"></div>
+      <p class="note">Drag to rotate (or use the arrow keys). Leaf = keccak(0x00 ‖ commitment); node = keccak(0x01 ‖ left ‖ right); commitment = keccak(account ‖ salt), so a proof only works for the account it was built for.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Part of the Ferrum Auton project — a testnet-stage prototype, not audited. <a href="/">Back to home</a></p>
+  </div>
+</footer>
+<script src="/assets/merkle3d.js" defer></script>
+</body>
+</html>
