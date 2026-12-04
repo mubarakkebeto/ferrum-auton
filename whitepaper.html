@@ -37,17 +37,16 @@
 </head>
 <body>
 <div class="wrap">
-<a class="back" href="/">← ferrumauton.com</a>
-<h1 id="ferrum-auton-white-paper">Ferrum Auton — White Paper</h1>
+<h1>Ferrum Auton — White Paper</h1>
 <p><strong>Institutional ZK-Identity Verification for Real-World Assets on Arbitrum Stylus</strong></p>
 <p>Version 0.1 — December 2026
 Status: In development (testnet stage). This document describes the protocol design and the current state of the implementation honestly: what is built, what is stubbed, and what remains.</p>
 <hr />
-<h2 id="abstract">Abstract</h2>
+<h2>Abstract</h2>
 <p>Ferrum Auton is a native Arbitrum Stylus protocol designed to verify institutional identity for real-world asset (RWA) settlement using zero-knowledge proofs — without revealing who the verified party is. Verification is designed to run in Rust compiled to WebAssembly on the Stylus VM, using Plonky3 STARKs over the BabyBear field for fast, cheap proof checking on-chain. Compliance is enforced at the contract level: transfers are checked against a KYC Merkle root and jurisdictional limits, and any failure fails closed into a stasis (circuit-breaker) mode rather than executing. The protocol pairs this compliance gate with shadow-state recovery for sequencer failure, an autonomous self-refueling treasury, and 3/5 multisig governance with a 48-hour timelock and exit window.</p>
 <p>Ferrum Auton is currently a scaffold: the contract compiles to WASM, its AMM mathematics is implemented and tested, and the remaining ZK, swap, and refuel paths are fail-closed stubs awaiting real implementations. No mainnet deployment has been verified, and this paper makes no claim of one.</p>
 <hr />
-<h2 id="1-problem">1. Problem</h2>
+<h2>1. Problem</h2>
 <p>Real-world assets moving on-chain face a structural tension:</p>
 <ul>
 <li><strong>Compliance requires identity.</strong> Regulated settlement needs to know that counterparties are verified, licensed, and operating within permitted jurisdictions.</li>
@@ -56,27 +55,28 @@ Status: In development (testnet stage). This document describes the protocol des
 <li><strong>Failure modes are unforgiving.</strong> Sequencer downtime, failed integrity checks, or a stuck contract can freeze institutional funds with no clean exit.</li>
 </ul>
 <p>Ferrum Auton is designed to resolve this tension with proof instead of trust: a counterparty proves — in zero knowledge — that it is a member of the verified set and that a trade respects its limits, without revealing who it is.</p>
-<h2 id="2-design-principles">2. Design principles</h2>
+<h2>2. Design principles</h2>
 <ol>
 <li><strong>Proof over trust.</strong> Identity and compliance claims are proven, not asserted.</li>
 <li><strong>Fail closed.</strong> If anything does not verify, the contract enters stasis instead of executing. A halted trade is recoverable; a non-compliant settlement may not be.</li>
 <li><strong>Privacy by default.</strong> The contract learns that a party is verified and within limits — not who the party is.</li>
 <li><strong>Governed, not trusted.</strong> Upgrades and recovery are gated by a 3/5 multisig with a 48-hour timelock and exit window, so users can leave before changes take effect.</li>
 <li><strong>Autonomy with a kill switch.</strong> The treasury is designed to sustain itself (self-refueling, heartbeat reactivation), but stasis mode and multisig governance can always stop it.</li>
+<li><strong>Independent and impenetrable.</strong> Ferrum Auton is built to need no one's permission and to resist seizure, censorship, and theft: no single key can move funds or change rules (3-of-5 multisig ownership with two-step transfer), no server whose shutdown stops the protocol, no admin backdoor, and every unfinished or unverifiable path fails closed. Independence also means the code, documentation, and website are mirrored so no single host is a point of failure. No system is literally impenetrable — the goal is that attacking Ferrum Auton costs more than it can ever gain, and that honest users can always verify that claim for themselves.</li>
 </ol>
-<h2 id="3-architecture">3. Architecture</h2>
-<h3 id="31-platform-arbitrum-stylus-rustwasm">3.1 Platform: Arbitrum Stylus (Rust/WASM)</h3>
+<h2>3. Architecture</h2>
+<h3>3.1 Platform: Arbitrum Stylus (Rust/WASM)</h3>
 <p>Ferrum Auton is written in Rust and compiled to WebAssembly for the Arbitrum Stylus VM. Stylus allows WASM programs to run alongside the EVM with EVM-equivalent security, at significantly lower compute cost for heavy workloads such as STARK verification — the workload at the heart of this protocol. A Solidity interface layer (ABI-compatible) lets standard EVM tooling, wallets, and frontends interact with the contract normally.</p>
-<h3 id="32-zk-compliance-gate">3.2 ZK compliance gate</h3>
+<h3>3.2 ZK compliance gate</h3>
 <p>The compliance gate is designed around Plonky3, a STARK proving system over the BabyBear field, chosen for fast proving and cheap on-chain verification:</p>
 <ul>
 <li><strong>Anonymous Merkle membership.</strong> A party proves membership in the KYC Merkle tree (the set of verified identities) without revealing which leaf is theirs. The contract stores the Merkle root; the proof establishes membership against it.</li>
 <li><strong>Range proofs.</strong> Trade amounts are proven to fall within permitted bounds using a 16-bit decomposition circuit (value &lt; 65,536 units), with boolean constraints on each bit and reconstruction of the value from the bit columns. This bounds trade size without revealing it.</li>
 <li><strong>Jurisdictional checks.</strong> Settlement is checked against jurisdiction rules before execution; a trade that violates them does not settle.</li>
 </ul>
-<h3 id="33-shadow-state-recovery">3.3 Shadow-state recovery</h3>
+<h3>3.3 Shadow-state recovery</h3>
 <p>Every risky operation is designed to snapshot state first ("shadow state"). After execution, integrity checks run; if they fail, the contract rolls back to the snapshot. If execution itself errors, the contract enters stasis rather than crashing the cycle. If the Arbitrum sequencer is down, the recovery path escalates: shadow-state recovery → 3/5 multisig approval → forced L1 emergency exit, so funds are never permanently trapped by an L2 outage.</p>
-<h3 id="34-autonomous-treasury">3.4 Autonomous treasury</h3>
+<h3>3.4 Autonomous treasury</h3>
 <p>The treasury is designed to be self-sustaining:</p>
 <ul>
 <li><strong>Fee split.</strong> Protocol fee revenue splits 70/30 between the treasury and the owner.</li>
@@ -84,17 +84,18 @@ Status: In development (testnet stage). This document describes the protocol des
 <li><strong>Heartbeat reactivation.</strong> A periodic heartbeat (designed for Chainlink Automation) keeps the contract's WASM program activated in the Stylus cache, with cache bidding to stay "hot" so user transactions don't pay cold-start costs.</li>
 <li><strong>Spend limits.</strong> Autonomous spending is capped (design parameter: 0.1 ETH maximum daily spend), bounding the damage any automation fault can do.</li>
 </ul>
-<h3 id="35-governance-and-legal-binding">3.5 Governance and legal binding</h3>
+<h3>3.5 Governance and legal binding</h3>
 <ul>
 <li><strong>3/5 multisig</strong> controls upgrades and recovery actions.</li>
 <li><strong>48-hour timelock with exit window</strong> on upgrades: changes are announced on-chain and cannot take effect for 48 hours, during which users can exit.</li>
 <li><strong>Legal declaration binding.</strong> The protocol's legal declaration is stored off-chain (IPFS) and its content ID (CID) is bound into contract storage by the owner, so the exact legal text governing the deployment is publicly verifiable and tamper-evident.</li>
 </ul>
-<h3 id="36-amm-mathematics">3.6 AMM mathematics</h3>
+<h3>3.6 AMM mathematics</h3>
 <p>Where the protocol prices swaps, it uses the constant-product formula with a 0.3% fee:</p>
-<p><code>amount_out = (amount_in × 997 × reserve_out) / (reserve_in × 1000 + amount_in × 997)</code></p>
+<pre><code>amount_out = (amount_in × 997 × reserve_out) / (reserve_in × 1000 + amount_in × 997)
+</code></pre>
 <p>This component is implemented and unit-tested (1,000 in at 1,000,000 / 1,000,000 reserves yields 996 out).</p>
-<h2 id="4-security-model">4. Security model</h2>
+<h2>4. Security model</h2>
 <table>
 <thead>
 <tr>
@@ -146,18 +147,19 @@ Status: In development (testnet stage). This document describes the protocol des
 <li><code>distribute_fees</code> currently lacks access control and must be gated before any deployment.</li>
 <li>The contract has not been audited.</li>
 </ul>
-<h2 id="5-implementation-status">5. Implementation status</h2>
+<h2>5. Implementation status</h2>
 <p>As of December 2026:</p>
 <ul>
-<li><strong>Contract:</strong> Rust/Stylus, ~20 storage fields, 23 public methods, exported ABI. Compiles to an 81,583-byte release WASM under the pinned toolchain; unit tests pass.</li>
+<li><strong>Contract:</strong> Rust/Stylus, 21 storage fields, 26 public methods, exported ABI. Compiles to an 83,206-byte release WASM under the pinned toolchain; unit tests pass.</li>
+<li><strong>Testnet deployment:</strong> Deployed to Arbitrum Sepolia at <code>0x6FFEB5c287ddA65d6ed8Dec5E34797FC15E7C46f</code> (2026-12-03). Deployed but <strong>not activated</strong> — see the activation pause below. Ownership hardening (two-step transfer toward a 3/5 multisig) is included in this build; see <code>docs/multisig-plan.md</code>.</li>
 <li><strong>Solidity companions:</strong> <code>HelloArbitrum</code> (message contract) and <code>SolidityVault</code> (calls into Rust compute) compile under solc 0.8.20.</li>
-<li><strong>Frontend:</strong> A Wagmi-based React component targeting the FerrumAuton ABI; the contract address is a placeholder pending deployment.</li>
+<li><strong>Frontend:</strong> A Wagmi-based React component targeting the FerrumAuton ABI, pointed at the Arbitrum Sepolia testnet deployment above.</li>
 <li><strong>Analytics:</strong> Dune SQL queries for daily/cumulative fee revenue are drafted; they reference a placeholder contract address and will return real data only after deployment.</li>
 <li><strong>Testnet activation:</strong> Arbitrum Sepolia Stylus program activation is currently paused chain-wide (Arbitrum Security Council emergency pause, October 2026). The WASM passes all local validation; activation cannot be verified until the pause lifts. This is an external blocker, not a code fault.</li>
 <li><strong>Mainnet:</strong> No deployment has been verified. Earlier internal documents claimed mainnet status; no contract address or deployment transaction has ever been produced to substantiate that, and this paper does not repeat the claim.</li>
-<li><strong>Website:</strong> ferrumauton.com is registered and the project site is being brought live on GitHub Pages.</li>
+<li><strong>Website:</strong> ferrumauton.com is live on GitHub Pages with HTTPS enforced.</li>
 </ul>
-<h2 id="6-roadmap">6. Roadmap</h2>
+<h2>6. Roadmap</h2>
 <ol>
 <li><strong>Integrate the ZK circuits</strong> — wire the Plonky3 compliance, Merkle-membership, and range-check circuits into the contract behind the existing fail-closed interface.</li>
 <li><strong>Complete the execution paths</strong> — real swap, refuel (Uniswap v4), and rollback logic; add access control to fee distribution.</li>
@@ -166,7 +168,7 @@ Status: In development (testnet stage). This document describes the protocol des
 <li><strong>Governance setup</strong> — deploy the 3/5 multisig, set the legal-declaration CID, and publish the timelock parameters.</li>
 <li><strong>Mainnet decision</strong> — only after the above, with a public deployment address and verification on Arbiscan.</li>
 </ol>
-<h2 id="7-risks">7. Risks</h2>
+<h2>7. Risks</h2>
 <ul>
 <li><strong>Proving-system risk.</strong> Plonky3 is a young framework; circuit bugs could break soundness (accepting invalid proofs) or completeness (rejecting valid ones). Fail-closed defaults limit, but do not eliminate, this risk.</li>
 <li><strong>Stylus platform risk.</strong> Stylus is new; the current Sepolia activation pause demonstrates that platform-level interventions can halt deployment timelines.</li>
@@ -174,11 +176,12 @@ Status: In development (testnet stage). This document describes the protocol des
 <li><strong>Regulatory risk.</strong> ZK identity verification for RWAs sits at the intersection of securities, AML, and privacy law, which varies by jurisdiction and is evolving. The jurisdictional-check design acknowledges this; it does not resolve it.</li>
 <li><strong>Smart-contract risk.</strong> Unaudited code must not hold value. Ferrum Auton will not be deployed to mainnet before audit.</li>
 </ul>
-<h2 id="8-conclusion">8. Conclusion</h2>
+<h2>8. Conclusion</h2>
 <p>Ferrum Auton is a bet that institutional RWA settlement on public chains needs proof, not trust: zero-knowledge identity verification that is private by default, compliance enforced by the contract itself, recovery paths that assume failure, and governance that gives users time to leave. The design is complete on paper and partially built in code; the honest distance between the two is documented in Section 5, and closing it — circuits first, then testnet, then audit — is the work ahead.</p>
 <p><em>"The code is iron; the engine is eternal."</em></p>
 <hr />
 <p><em>Ferrum Auton — ferrumauton.com · Code: github.com/mubarakkebeto/ferrum-auton</em>
-<em>This white paper describes a protocol under development. It is not investment advice, an offer of securities, or a claim of any live deployment.</em></p></div>
+<em>This white paper describes a protocol under development. It is not investment advice, an offer of securities, or a claim of any live deployment.</em></p>
+</div>
 </body>
 </html>
