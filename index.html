@@ -56,10 +56,10 @@
   header, section, footer, nav { position: relative; z-index: 1; }
   .hero3d {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    z-index: -1; pointer-events: none; opacity: .28;
+    z-index: -1; pointer-events: none; filter: opacity(.28);
   }
   @media (min-width: 900px) {
-    .hero3d { left: 56%; width: 44%; opacity: 1; }
+    .hero3d { left: 56%; width: 44%; filter: none; }
   }
   header { overflow: hidden; }
   @media print { .hero3d { display: none; } }
@@ -263,6 +263,7 @@
     <div class="links">
       <a class="btn" href="https://github.com/mubarakkebeto/ferrum-auton">View the code on GitHub</a>
       <a class="btn" href="/whitepaper.html">Read the white paper</a>
+      <a class="btn" href="/merkle-visualizer.html">Proof explorer</a>
     </div>
   </div>
 </header>
