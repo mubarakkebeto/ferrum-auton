@@ -11,6 +11,11 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ferrumauton.com/">
 <meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://ferrumauton.com/">
+<meta name="theme-color" content="#0b0e13">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ferrum Auton","applicationCategory":"BlockchainApplication","operatingSystem":"Arbitrum Stylus","description":"Institutional ZK-identity verification for real-world assets, native to Arbitrum Stylus (Rust/WASM, Plonky3). In development — testnet stage.","url":"https://ferrumauton.com/","author":{"@type":"Person","name":"Mubarak Kebeto"}}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e13'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23e8b34b' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <style>
   :root {
@@ -109,14 +114,60 @@
   }
   .btn:hover { background: var(--surface); }
   a { color: var(--accent); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .skip { position: absolute; left: -9999px; top: 0; background: var(--surface); color: var(--accent); padding: 10px 16px; z-index: 100; }
+  .skip:focus { left: 12px; top: 12px; }
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11,14,19,0.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .wrap { display: flex; align-items: center; gap: 20px; height: 54px; }
+  nav .brand { font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto; }
+  nav .brand span { color: var(--accent); }
+  nav a.navlink { color: var(--muted); text-decoration: none; font-size: 14px; }
+  nav a.navlink:hover { color: var(--accent); }
+  @media (max-width: 640px) { nav a.navlink { display: none; } }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; word-break: break-all; }
+  .copybtn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--accent);
+    border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; margin-left: 8px;
+  }
+  .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; margin-right: 6px; }
+  .timeline { list-style: none; }
+  .timeline li { position: relative; padding: 0 0 20px 28px; color: var(--muted); font-size: 15px; }
+  .timeline li::before { content: ""; position: absolute; left: 4px; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent-dim); }
+  .timeline li.done::before { background: #4ade80; }
+  .timeline li strong { color: var(--text); }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; color: var(--text); font-weight: 600; }
+  details p { margin-top: 10px; font-size: 14px; }
+  .filterbar { display: flex; gap: 8px; margin: 16px 0 4px; flex-wrap: wrap; }
+  .filterbtn { background: var(--surface); border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer; }
+  .filterbtn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-dim); }
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
   footer { padding: 40px 0 64px; color: var(--muted); font-size: 14px; }
   footer .tag { color: var(--accent); font-style: italic; }
   @media (max-width: 600px) { h1 { font-size: 32px; } header { padding: 48px 0 36px; } }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="/">Ferrum <span>Auton</span></a>
+    <a class="navlink" href="#status">Live status</a>
+    <a class="navlink" href="#design">Design</a>
+    <a class="navlink" href="#roadmap">Roadmap</a>
+    <a class="navlink" href="#learn">Learn Web3</a>
+    <a class="navlink" href="/whitepaper.html">White paper</a>
+    <a class="navlink" href="https://github.com/mubarakkebeto/ferrum-auton">GitHub</a>
+  </div>
+</nav>
 
-<header>
+<header id="main">
   <div class="wrap">
     <div class="kicker">Arbitrum Stylus · Rust / WASM · Plonky3</div>
     <h1>Ferrum <span class="iron">Auton</span></h1>
@@ -129,16 +180,29 @@
   </div>
 </header>
 
+<section id="status">
+  <div class="wrap reveal">
+    <h2><span class="live-dot" aria-hidden="true"></span>Live testnet status</h2>
+    <p>Read directly from Arbitrum Sepolia when this page loads — no middleman, verify it yourself.</p>
+    <div class="card">
+      <h3>Ferrum Auton contract — Arbitrum Sepolia</h3>
+      <p class="mono" id="contract-address">0x6FFEB5c287ddA65d6ed8Dec5E34797FC15E7C46f<button class="copybtn" id="copy-address" type="button">Copy</button></p>
+      <p id="live-status">Checking on-chain…</p>
+      <p style="font-size:13px;">Status: <strong style="color:var(--text)">deployed, awaiting activation</strong> — Stylus program activations are paused chain-wide by the Arbitrum Security Council (October 2026), so calls revert until the pause lifts. <a href="https://sepolia.arbiscan.io/address/0x6FFEB5c287ddA65d6ed8Dec5E34797FC15E7C46f">View on Arbiscan</a></p>
+    </div>
+  </div>
+</section>
+
 <section>
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>What it is</h2>
     <p>Ferrum Auton is a native Arbitrum Stylus protocol designed to verify institutional identity for RWA settlement using zero-knowledge proofs, without revealing who the verified party is. The design runs verification in Rust compiled to WASM on the Stylus VM, using Plonky3 STARKs over the BabyBear field for fast, cheap proof checking on-chain.</p>
     <p>Compliance is designed to be enforced at the contract level: transfers check identity against a KYC Merkle root, respect jurisdictional limits, and fail closed into a stasis (circuit-breaker) mode if anything doesn't verify. The current build is a scaffold — the contract compiles and its AMM math is tested, while the ZK, swap, and refuel paths are fail-closed stubs awaiting real implementations.</p>
   </div>
 </section>
 
-<section>
-  <div class="wrap">
+<section id="design">
+  <div class="wrap reveal">
     <h2>Core design</h2>
     <div class="grid">
       <div class="card">
@@ -187,12 +251,17 @@
   </div>
 </section>
 
-<section>
-  <div class="wrap">
+<section id="learn">
+  <div class="wrap reveal">
     <h2>Learn blockchain &amp; Web3</h2>
     <p>New to this technology? Start with free university courses, then earn a certificate from an accredited institution when you're ready. Ferrum Auton is not affiliated with these providers — links go to the institutions and platforms themselves.</p>
-    <h3 style="margin:20px 0 12px;">Start free — university courses</h3>
-    <div class="grid">
+    <div class="filterbar" role="group" aria-label="Filter courses">
+      <button class="filterbtn" type="button" data-filter="all" aria-pressed="true">All</button>
+      <button class="filterbtn" type="button" data-filter="free" aria-pressed="false">Free</button>
+      <button class="filterbtn" type="button" data-filter="paid" aria-pressed="false">Certificate programs</button>
+    </div>
+    <h3 style="margin:20px 0 12px;" data-group="free">Start free — university courses</h3>
+    <div class="grid" data-group="free">
       <div class="card">
         <h3><a href="https://www.coursera.org/learn/cryptocurrency">Princeton — Bitcoin and Cryptocurrency Technologies</a></h3>
         <p>How Bitcoin actually works, at a technical level: cryptography, consensus, mining, anonymity, regulation. Free on Coursera; no certificate (Princeton's policy).</p>
@@ -206,8 +275,8 @@
         <p>Dan Boneh's course materials: distributed consensus, smart contracts, DeFi, zero-knowledge proofs, and scaling. Free lecture materials; no certificate.</p>
       </div>
     </div>
-    <h3 style="margin:28px 0 12px;">Get certified — paid university programs</h3>
-    <div class="grid">
+    <h3 style="margin:28px 0 12px;" data-group="paid">Get certified — paid university programs</h3>
+    <div class="grid" data-group="paid">
       <div class="card">
         <h3><a href="https://www.edx.org/professional-certificate/uc-berkeleyx-blockchain-fundamentals">UC Berkeley — Blockchain Fundamentals Professional Certificate</a></h3>
         <p>Two courses (Bitcoin and Cryptocurrencies; Blockchain Technology) on edX, free to audit, paid verified certificate from BerkeleyX. About 3 months at 3–5 hours/week.</p>
@@ -243,6 +312,44 @@
 <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
 -->
 
+<section id="roadmap">
+  <div class="wrap reveal">
+    <h2>Roadmap</h2>
+    <ul class="timeline">
+      <li class="done"><strong>Assembled &amp; verified.</strong> 62 design fragments merged into one compiling Stylus contract; AMM math unit-tested; CI green on every push.</li>
+      <li class="done"><strong>Testnet deployed.</strong> Live on Arbitrum Sepolia at <span class="mono">0x6FFEB5…E7C46f</span> — deployed, awaiting Stylus activation.</li>
+      <li class="done"><strong>Ownership hardened.</strong> Two-step ownership transfer built in; 3-of-5 multisig signers being assembled (3 of 5 recorded).</li>
+      <li><strong>Activate + initialize.</strong> The moment Arbitrum lifts the activation pause: activate the program and set the multisig as owner in one session.</li>
+      <li><strong>Real ZK verification.</strong> Wire the Plonky3 compliance, Merkle-membership, and range-check circuits behind the existing fail-closed interface.</li>
+      <li><strong>Execution paths.</strong> Real swap, Uniswap v4 refuel, and rollback logic — no stubs left.</li>
+      <li><strong>Audit.</strong> Independent security audit and reproducible-build verification before any mainnet consideration.</li>
+      <li><strong>Mainnet decision.</strong> Only after the above, with a public address and Arbiscan verification. Until then, no mainnet claims.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap reveal">
+    <h2>Questions</h2>
+    <details>
+      <summary>Is Ferrum Auton live on mainnet?</summary>
+      <p>No. The contract is deployed on Arbitrum Sepolia testnet only, and even there it awaits Stylus activation. Earlier internal documents claimed mainnet status; no mainnet address or transaction has ever substantiated that, and this site does not repeat the claim.</p>
+    </details>
+    <details>
+      <summary>What does "independent and impenetrable" mean here?</summary>
+      <p>No single key can move funds or change rules (3-of-5 multisig with two-step transfer), no server whose shutdown stops the protocol, no admin backdoor, and every unfinished or unverifiable path fails closed. No system is literally impenetrable — the goal is that attacking Ferrum Auton costs more than it can ever gain, and that anyone can verify that claim on-chain.</p>
+    </details>
+    <details>
+      <summary>Why Rust/WASM on Stylus instead of Solidity?</summary>
+      <p>ZK proof verification is compute-heavy. Stylus runs Rust compiled to WASM at near-native speed with far lower gas than the EVM for this workload, which makes on-chain Plonky3 verification practical.</p>
+    </details>
+    <details>
+      <summary>Can I invest or use it today?</summary>
+      <p>Not yet. The current build is a scaffold: it compiles and its AMM math is tested, but the ZK, swap, and refuel paths are fail-closed stubs. There is no token and nothing to buy. Follow the roadmap above.</p>
+    </details>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <p>Ferrum Auton is under active development. Contract code, verification reports, and reproducible-build workflows are maintained in the <a href="https://github.com/mubarakkebeto/ferrum-auton">project repository</a>.</p>
@@ -251,5 +358,61 @@
   </div>
 </footer>
 
+<script>
+(function () {
+  // Copy contract address
+  var copyBtn = document.getElementById('copy-address');
+  if (copyBtn) copyBtn.addEventListener('click', function () {
+    var addr = '0x6FFEB5c287ddA65d6ed8Dec5E34797FC15E7C46f';
+    if (navigator.clipboard) navigator.clipboard.writeText(addr).then(function () {
+      copyBtn.textContent = 'Copied';
+      setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
+    });
+  });
+
+  // Live on-chain status from Arbitrum Sepolia public RPC
+  var el = document.getElementById('live-status');
+  var RPC = 'https://sepolia-rollup.arbitrum.io/rpc';
+  var ADDR = '0x6FFEB5c287ddA65d6ed8Dec5E34797FC15E7C46f';
+  function rpc(method, params) {
+    return fetch(RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params }) })
+      .then(function (r) { return r.json(); }).then(function (j) { return j.result; });
+  }
+  if (el) {
+    Promise.all([rpc('eth_blockNumber', []), rpc('eth_getCode', [ADDR, 'latest'])])
+      .then(function (res) {
+        var block = parseInt(res[0], 16).toLocaleString('en-US');
+        var hasCode = res[1] && res[1].length > 2;
+        el.textContent = hasCode
+          ? 'On-chain now: contract bytecode present (' + ((res[1].length - 2) / 2).toLocaleString('en-US') + ' bytes) · Arbitrum Sepolia block ' + block + ' · checked ' + new Date().toLocaleTimeString() + '.'
+          : 'On-chain now: no bytecode found at this address (block ' + block + ').';
+      })
+      .catch(function () { el.textContent = 'Live check unavailable right now — verify on Arbiscan below.'; });
+  }
+
+  // Course filter
+  var buttons = document.querySelectorAll('.filterbtn');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      var f = b.getAttribute('data-filter');
+      document.querySelectorAll('[data-group]').forEach(function (g) {
+        g.style.display = (f === 'all' || g.getAttribute('data-group') === f) ? '' : 'none';
+      });
+    });
+  });
+
+  // Scroll reveal
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(function (n) { io.observe(n); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function (n) { n.classList.add('in'); });
+  }
+})();
+</script>
 </body>
 </html>
