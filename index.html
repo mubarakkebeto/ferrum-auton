@@ -87,6 +87,22 @@
   .pillar p { font-size: 13px; margin: 0; }
   .btn { transition: transform .2s ease, background .2s ease, box-shadow .2s ease; }
   .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(232,179,75,0.15); }
+  .art-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin-top: 14px; }
+  .art-card { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: linear-gradient(170deg, rgba(19,25,34,0.94), rgba(11,14,19,0.94)); transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
+  .art-card:hover { transform: translateY(-4px); border-color: var(--accent-dim); box-shadow: 0 14px 38px rgba(0,0,0,0.5); }
+  .art-frame { overflow: hidden; aspect-ratio: 1; }
+  .art-frame img { width: 100%; height: 100%; object-fit: cover; display: block; animation: kenburns 18s ease-in-out infinite alternate; }
+  .art-card:hover .art-frame img { animation-play-state: paused; }
+  @keyframes kenburns { from { transform: scale(1) translate(0,0); } to { transform: scale(1.12) translate(-1.5%, 1.5%); } }
+  .art-body { padding: 16px 18px 18px; }
+  .art-body h3 { font-size: 16px; margin-bottom: 4px; }
+  .art-body .quote { font-family: Georgia, serif; font-style: italic; color: var(--accent); font-size: 13px; margin-bottom: 10px; }
+  .art-body p { font-size: 13px; margin-bottom: 12px; }
+  .price-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .buybtn { flex: 1; text-align: center; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--accent-dim); color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; }
+  .buybtn:hover { background: var(--surface); }
+  .buybtn.soon { opacity: 0.55; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .art-frame img { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .aurora { animation: none; } }
   .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
   header {
@@ -218,6 +234,7 @@
     <a class="navlink" href="#design">Design</a>
     <a class="navlink" href="#roadmap">Roadmap</a>
     <a class="navlink" href="#learn">Learn Web3</a>
+    <a class="navlink" href="#art">Art Vault</a>
     <a class="navlink" href="/whitepaper.html">White paper</a>
     <a class="navlink" href="https://github.com/mubarakkebeto/ferrum-auton">GitHub</a>
   </div>
@@ -382,6 +399,75 @@
 <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
 <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
 -->
+
+<section id="art">
+  <div class="wrap reveal">
+    <h2>The Art Vault — own the iron</h2>
+    <p>Original generative artworks forged from the Ferrum Auton design language — constellations, lattices, Merkle trees, sovereign rings. Each piece ships in three sizes (phone 1290×2796, desktop 2560×1440, square 2048×2048) for your devices, streams, and websites. Previews below are watermark-free but downscaled; purchases unlock full resolution.</p>
+    <div class="art-grid">
+      <div class="art-card">
+        <div class="art-frame"><img src="/art/preview/iron-constellation.jpg" alt="Iron Constellation generative artwork" loading="lazy"></div>
+        <div class="art-body">
+          <h3>Iron Constellation</h3>
+          <p class="quote">"Every node a witness. Every link a proof."</p>
+          <p>A drifting star-field of gold and steel nodes bound by faint proof-links — the network as night sky.</p>
+          <div class="price-row"><a class="buybtn soon" href="#" data-buy="iron-constellation-personal">Personal · $9</a><a class="buybtn soon" href="#" data-buy="iron-constellation-commercial">Commercial · $29</a></div>
+        </div>
+      </div>
+      <div class="art-card">
+        <div class="art-frame"><img src="/art/preview/aurora-forge.jpg" alt="Aurora Forge generative artwork" loading="lazy"></div>
+        <div class="art-body">
+          <h3>Aurora Forge</h3>
+          <p class="quote">"Heat becomes light. Light becomes law."</p>
+          <p>Layered aurora waves in gold and teal over deep space — the forge where autonomy is tempered.</p>
+          <div class="price-row"><a class="buybtn soon" href="#" data-buy="aurora-forge-personal">Personal · $9</a><a class="buybtn soon" href="#" data-buy="aurora-forge-commercial">Commercial · $29</a></div>
+        </div>
+      </div>
+      <div class="art-card">
+        <div class="art-frame"><img src="/art/preview/proof-lattice.jpg" alt="Proof Lattice generative artwork" loading="lazy"></div>
+        <div class="art-body">
+          <h3>Proof Lattice</h3>
+          <p class="quote">"Truth has a geometry."</p>
+          <p>A crystalline grid of diamond nodes in signal blue and gold — zero-knowledge structure made visible.</p>
+          <div class="price-row"><a class="buybtn soon" href="#" data-buy="proof-lattice-personal">Personal · $9</a><a class="buybtn soon" href="#" data-buy="proof-lattice-commercial">Commercial · $29</a></div>
+        </div>
+      </div>
+      <div class="art-card">
+        <div class="art-frame"><img src="/art/preview/golden-merkle.jpg" alt="Golden Merkle generative artwork" loading="lazy"></div>
+        <div class="art-body">
+          <h3>Golden Merkle</h3>
+          <p class="quote">"One root. Every leaf accounted for."</p>
+          <p>A radiant Merkle tree descending from a single golden root — membership proven, identity hidden.</p>
+          <div class="price-row"><a class="buybtn soon" href="#" data-buy="golden-merkle-personal">Personal · $9</a><a class="buybtn soon" href="#" data-buy="golden-merkle-commercial">Commercial · $29</a></div>
+        </div>
+      </div>
+      <div class="art-card">
+        <div class="art-frame"><img src="/art/preview/sovereign-rings.jpg" alt="Sovereign Rings generative artwork" loading="lazy"></div>
+        <div class="art-body">
+          <h3>Sovereign Rings</h3>
+          <p class="quote">"No center holds the key. The rings hold each other."</p>
+          <p>Concentric broken rings orbiting a golden core — governance without a throne.</p>
+          <div class="price-row"><a class="buybtn soon" href="#" data-buy="sovereign-rings-personal">Personal · $9</a><a class="buybtn soon" href="#" data-buy="sovereign-rings-commercial">Commercial · $29</a></div>
+        </div>
+      </div>
+      <div class="art-card">
+        <div class="art-frame"><img src="/art/preview/stasis-shards.jpg" alt="Stasis Shards generative artwork" loading="lazy"></div>
+        <div class="art-body">
+          <h3>Stasis Shards</h3>
+          <p class="quote">"When in doubt, freeze. Iron remembers."</p>
+          <p>Fractured triangular shards suspended in blue-gold dark — the circuit breaker as sculpture.</p>
+          <div class="price-row"><a class="buybtn soon" href="#" data-buy="stasis-shards-personal">Personal · $9</a><a class="buybtn soon" href="#" data-buy="stasis-shards-commercial">Commercial · $29</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h3>The Complete Vault — all six pieces</h3>
+      <p>Every artwork in all three sizes. Personal bundle <strong style="color:var(--text)">$39</strong> · Commercial bundle <strong style="color:var(--text)">$99</strong>.</p>
+      <div class="price-row" style="margin-top:10px;"><a class="buybtn soon" href="#" data-buy="bundle-personal">Personal bundle · $39</a><a class="buybtn soon" href="#" data-buy="bundle-commercial">Commercial bundle · $99</a></div>
+    </div>
+    <p style="margin-top:16px; font-size:13px;">Checkout opens as soon as payment processing is connected — buttons activate automatically. <strong style="color:var(--text)">Personal license:</strong> wallpapers and personal projects. <strong style="color:var(--text)">Commercial license:</strong> websites, products, and client work. Full terms on the <a href="/art-license.html">art license page</a>. Digital goods — delivered instantly after payment; no refunds once downloaded, except where the law requires.</p>
+  </div>
+</section>
 
 <section id="roadmap">
   <div class="wrap reveal">
