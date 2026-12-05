@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://sepolia-rollup.arbitrum.io; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://sepolia-rollup.arbitrum.io; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="impact-site-verification" value="84c2fe55-5b93-46b6-881f-2997db651624">
 <title>Ferrum Auton — Institutional ZK-Identity for RWAs</title>
 <meta name="description" content="Ferrum Auton is a native Arbitrum Stylus protocol designed to provide high-performance ZK-identity verification for real-world assets, built in Rust/WASM with Plonky3. Currently in development.">
@@ -56,10 +56,10 @@
   header, section, footer, nav { position: relative; z-index: 1; }
   .hero3d {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    z-index: -1; pointer-events: none; filter: opacity(.28);
+    z-index: -1; pointer-events: none; opacity: .28;
   }
   @media (min-width: 900px) {
-    .hero3d { left: 56%; width: 44%; filter: none; }
+    .hero3d { left: 56%; width: 44%; opacity: 1; }
   }
   header { overflow: hidden; }
   @media print { .hero3d { display: none; } }
@@ -264,7 +264,6 @@
     <div class="links">
       <a class="btn" href="https://github.com/mubarakkebeto/ferrum-auton">View the code on GitHub</a>
       <a class="btn" href="/whitepaper.html">Read the white paper</a>
-      <a class="btn" href="/merkle-visualizer.html">Proof explorer</a>
     </div>
   </div>
 </header>
@@ -409,11 +408,6 @@
      To enable: replace ca-pub-XXXXXXXXXXXXXXXX with the real publisher ID
      and uncomment the script + ins block below, then add the matching
      line to /ads.txt. -->
-<!--
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
-<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="XXXXXXXXXX" data-ad-format="auto" data-full-width-responsive="true"></ins>
-<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
--->
 
 <section id="art">
   <div class="wrap reveal">
@@ -530,105 +524,8 @@
   </div>
 </footer>
 
-<script>
-(function () {
-  // Particle network background — nodes & proof-links drifting in deep space
-  var canvas = document.getElementById('bg-canvas');
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (canvas && !reduced) {
-    var ctx = canvas.getContext('2d');
-    var W, H, nodes = [], N = 70;
-    function resize() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-    }
-    resize(); window.addEventListener('resize', resize);
-    for (var i = 0; i < N; i++) nodes.push({
-      x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
-      vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
-      r: Math.random() * 1.6 + 0.4, gold: Math.random() < 0.25
-    });
-    (function tick() {
-      ctx.clearRect(0, 0, W, H);
-      for (var i = 0; i < nodes.length; i++) {
-        var a = nodes[i];
-        a.x += a.vx; a.y += a.vy;
-        if (a.x < 0 || a.x > W) a.vx *= -1;
-        if (a.y < 0 || a.y > H) a.vy *= -1;
-        ctx.beginPath();
-        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-        ctx.fillStyle = a.gold ? 'rgba(232,179,75,0.7)' : 'rgba(147,161,179,0.55)';
-        ctx.fill();
-        for (var j = i + 1; j < nodes.length; j++) {
-          var b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d = dx * dx + dy * dy;
-          if (d < 15000) {
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = 'rgba(120,140,170,' + (0.14 * (1 - d / 15000)) + ')';
-            ctx.lineWidth = 0.6; ctx.stroke();
-          }
-        }
-      }
-      requestAnimationFrame(tick);
-    })();
-  }
-})();
-</script>
-<script>
-(function () {
-  // Copy contract address
-  var copyBtn = document.getElementById('copy-address');
-  if (copyBtn) copyBtn.addEventListener('click', function () {
-    var addr = '0x0333EED69781855eCd9F6831e54e48CFcA7Ad9A0';
-    if (navigator.clipboard) navigator.clipboard.writeText(addr).then(function () {
-      copyBtn.textContent = 'Copied';
-      setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
-    });
-  });
-
-  // Live on-chain status from Arbitrum Sepolia public RPC
-  var el = document.getElementById('live-status');
-  var RPC = 'https://sepolia-rollup.arbitrum.io/rpc';
-  var ADDR = '0x0333EED69781855eCd9F6831e54e48CFcA7Ad9A0';
-  function rpc(method, params) {
-    return fetch(RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params }) })
-      .then(function (r) { return r.json(); }).then(function (j) { return j.result; });
-  }
-  if (el) {
-    Promise.all([rpc('eth_blockNumber', []), rpc('eth_getCode', [ADDR, 'latest'])])
-      .then(function (res) {
-        var block = parseInt(res[0], 16).toLocaleString('en-US');
-        var hasCode = res[1] && res[1].length > 2;
-        el.textContent = hasCode
-          ? 'On-chain now: contract bytecode present (' + ((res[1].length - 2) / 2).toLocaleString('en-US') + ' bytes) · Arbitrum Sepolia block ' + block + ' · checked ' + new Date().toLocaleTimeString() + '.'
-          : 'On-chain now: no bytecode found at this address (block ' + block + ').';
-      })
-      .catch(function () { el.textContent = 'Live check unavailable right now — verify on Arbiscan below.'; });
-  }
-
-  // Course filter
-  var buttons = document.querySelectorAll('.filterbtn');
-  buttons.forEach(function (b) {
-    b.addEventListener('click', function () {
-      buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      var f = b.getAttribute('data-filter');
-      document.querySelectorAll('[data-group]').forEach(function (g) {
-        g.style.display = (f === 'all' || g.getAttribute('data-group') === f) ? '' : 'none';
-      });
-    });
-  });
-
-  // Scroll reveal
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { threshold: 0.08 });
-    document.querySelectorAll('.reveal').forEach(function (n) { io.observe(n); });
-  } else {
-    document.querySelectorAll('.reveal').forEach(function (n) { n.classList.add('in'); });
-  }
-})();
-</script>
+<script src="/assets/particles.js" defer></script>
+<script src="/assets/copy-address.js" defer></script>
 <script src="/assets/fx.js" defer></script>
 <script src="/assets/hero3d.js" defer></script>
 </body>
