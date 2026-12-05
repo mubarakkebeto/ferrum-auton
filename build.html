@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Build a Web3 project — Ferrum Auton</title>
+<meta name="description" content="A step-by-step, check-by-check learning path for building a testnet Web3 project on Arbitrum Stylus.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e13'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23e8b34b' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg:#0b0e13; --surface:#131922; --border:#232d3a; --text:#e8edf3; --muted:#93a1b3; --accent:#e8b34b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; }
+  .wrap { max-width:880px; margin:0 auto; padding:48px 24px 64px; }
+  h1 { font-size:32px; margin-bottom:8px; }
+  h2 { font-size:20px; margin:32px 0 10px; }
+  p, li { color:var(--muted); margin-bottom:10px; max-width:720px; }
+  ul, ol { padding-left:22px; }
+  a { color:var(--accent); }
+  code, pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; }
+  pre { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px 14px; overflow-x:auto; margin:8px 0 12px; color:var(--text); }
+  .check { border-left:3px solid var(--accent); padding-left:12px; color:var(--text); }
+  .note { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px 14px; max-width:720px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Build a Web3 project like this one</h1>
+  <p>A staged learning path. Every stage ends with a <strong>check</strong> you can run before moving on. Educational only; not financial or legal advice. Use testnets only, and never paste a private key anywhere.</p>
+  <p class="note">Ferrum Auton is an experimental testnet prototype, not audited, with no token and nothing to buy. This page teaches the process; it does not promise the result is safe.</p>
+
+  <h2>Stage 0: Foundations</h2>
+  <ul>
+    <li><a href="https://ethereum.org/en/developers/docs/">How Ethereum works</a></li>
+    <li><a href="https://doc.rust-lang.org/book/">The Rust Book</a> and <a href="https://rustup.rs">rustup</a></li>
+    <li><a href="https://docs.github.com/en/get-started">Git and GitHub</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Merkle_tree">Merkle trees</a></li>
+  </ul>
+  <p class="check">Check: you can explain a transaction, gas and an address.</p>
+
+  <h2>Stage 1: First contract on Arbitrum Stylus</h2>
+  <ul>
+    <li><a href="https://docs.arbitrum.io/stylus/gentle-introduction">Stylus introduction</a> and <a href="https://docs.arbitrum.io/stylus/quickstart">quickstart</a></li>
+    <li><a href="https://github.com/OffchainLabs/stylus-sdk-rs">Stylus SDK</a> and <a href="https://github.com/OffchainLabs/cargo-stylus">cargo-stylus</a></li>
+  </ul>
+<pre>rustup target add wasm32-unknown-unknown
+cargo install --force cargo-stylus
+cargo stylus new hello &amp;&amp; cd hello
+cargo stylus check</pre>
+  <p class="check">Check: <code>cargo stylus check</code> passes.</p>
+
+  <h2>Stage 2: Test before you deploy</h2>
+  <p>Write off-chain unit tests (this project uses <a href="https://github.com/OpenZeppelin/rust-contracts-stylus">motsu</a>). Test failures, not only the happy path: wrong caller, overflow, exact time boundaries.</p>
+<pre>cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check</pre>
+  <p class="check">Check: all three are green.</p>
+
+  <h2>Stage 3: Secure design rules</h2>
+  <ul>
+    <li><a href="https://consensysdiligence.github.io/smart-contract-best-practices/">Smart contract best practices</a></li>
+    <li><a href="https://swcregistry.io">SWC registry</a></li>
+    <li><a href="https://docs.openzeppelin.com/contracts/5.x/api/governance#TimelockController">Timelock concept</a> and <a href="https://docs.safe.global">Safe multisig</a></li>
+  </ul>
+  <ol>
+    <li>Change the owner in two steps (propose, then accept) with an expiry.</li>
+    <li>Put risky admin actions behind a delay so users can see them and exit.</li>
+    <li>Update state before sending ETH, and add a reentrancy lock.</li>
+    <li>Let money leave only to one fixed address.</li>
+    <li>Lock <code>initialize</code> to the deployer to stop front-running.</li>
+  </ol>
+  <p class="check">Check: for each admin function you can state who can call it and the worst case.</p>
+
+  <h2>Stage 4: Deploy to a testnet</h2>
+  <ul>
+    <li><a href="https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info">Network details and faucets</a></li>
+    <li><a href="https://sepolia.arbiscan.io">Arbiscan (Sepolia)</a></li>
+  </ul>
+  <p>Use a new wallet only for testing, fund it from a faucet, build, deploy, then activate. A Stylus program cannot be called until it is activated.</p>
+  <p class="check">Check: the address shows code on the explorer, and an RPC <code>eth_getCode</code> call returns it.</p>
+
+  <h2>Stage 5: The website</h2>
+  <ul>
+    <li><a href="https://docs.github.com/en/pages">GitHub Pages</a> (add a <code>.nojekyll</code> file, or dot-folders like <code>.well-known</code> are dropped)</li>
+    <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP">Content Security Policy</a></li>
+  </ul>
+  <p>Use no inline scripts, no third-party scripts and a strict CSP. Publish a SHA-256 manifest of every file. Say plainly what is testnet and what is not.</p>
+  <p class="check">Check: a script verifies the served files against the manifest.</p>
+
+  <h2>Stage 6: Automate the checks</h2>
+  <p>Run tests on every change with <a href="https://docs.github.com/en/actions">GitHub Actions</a>, and a scheduled job that audits the live site and chain. Read the logs; a pasted "simulated" report is not a result.</p>
+
+  <h2>Stage 7: Before real money</h2>
+  <ol>
+    <li>An independent professional audit.</li>
+    <li>A hardware-wallet multisig as owner.</li>
+    <li>Legal advice for your jurisdiction (tokens, KYC, fiat payments).</li>
+    <li>A security contact (<a href="/.well-known/security.txt">security.txt</a>).</li>
+    <li>Small amounts first, and announce every admin action.</li>
+  </ol>
+
+  <p class="note">Honest limit: a Stylus contract on an L2 with a static site is not Bitcoin-level security. Tests lower risk; they do not remove it.</p>
+
+  <p style="margin-top:24px;"><a href="/">← Back to ferrumauton.com</a></p>
+</div>
+</body>
+</html>
