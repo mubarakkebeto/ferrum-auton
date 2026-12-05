@@ -1,20 +1,21 @@
 {
- "generated_at": 1796446918,
- "source_commit": "a66f2dffb613c4a1d64c8a28eac58bca9ce22db7",
+ "generated_at": 1796456172,
+ "source_commit": "87073e6dbb48630acb6bd42b30bb5ec79cca79fe",
  "summary": {
   "verdict": "NO-GO for production",
   "notes": [
+   "Art registration is queued but should wait: the deployed contract does not have register_art until the hardened source is redeployed.",
    "No independent audit: treat compliance scoring and contract behaviour as unreviewed, whatever the readiness number says.",
    "Compliance model: pipeline sanity check only. Labels come from the same rule that generates the features, so AUC 0.8556 shows the network recovers that rule, not real-world skill. False-approve rate 8.1% (95% CI 6.3%-10.3%); every non-trivial case goes to a human.",
    "Selling art needs a delivery system first; new candidates are not for sale yet."
   ],
-  "headline": "82.4% control readiness; 2 open actions; 3 art candidates; 1 action(s) awaiting human approval."
+  "headline": "75.5% control readiness; 3 open actions; 3 art candidates; 1 action(s) awaiting human approval."
  },
  "analyst": {
   "facts": {
-   "tests": 26,
+   "tests": 29,
    "public_fns": 41,
-   "contract_loc": 1589,
+   "contract_loc": 1668,
    "wasm_bytes": 23842
   },
   "controls": [
@@ -61,7 +62,7 @@
     "impact": 7,
     "effort": 2,
     "met": true,
-    "evidence": "26 tests"
+    "evidence": "29 tests"
    },
    {
     "id": "ci-pipeline",
@@ -141,19 +142,27 @@
     "area": "assurance",
     "impact": 7,
     "effort": 2,
-    "met": true,
-    "evidence": "DEPLOYMENT.md flags the hardened source as not deployed"
+    "met": false,
+    "evidence": "DEPLOYMENT.md flags source changes as not deployed (needs redeploy)"
    }
   ],
-  "readiness": 82.4,
+  "readiness": 75.5,
   "by_area": {
    "contract": 100,
    "quality": 100,
    "art": 100,
    "business": 47,
-   "assurance": 41
+   "assurance": 0
   },
   "actions": [
+   {
+    "id": "current-deploy",
+    "title": "Deployed contracts match the source",
+    "impact": 7,
+    "effort": 2,
+    "score": 3.5,
+    "evidence": "DEPLOYMENT.md flags source changes as not deployed (needs redeploy)"
+   },
    {
     "id": "independent-audit",
     "title": "Independent security audit",
@@ -742,7 +751,7 @@
   }
  ],
  "onchain_anchor": {
-  "call": "anchorAuditHead(0xe2268fc66c954972d98bcdaf123f5522c0b8786753113a913f49a07fa599f216)",
+  "call": "anchorAuditHead(0xaf9150f5a1a6d3d7d11afa8896279b58c0e069825e913034cd08fd35e1ee2ec4)",
   "status": "not sent: needs the owner key and the redeployed contract"
  },
  "agent_runs": {
@@ -779,7 +788,7 @@
   "entries": [
    {
     "i": 0,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "analyst",
     "action": "start",
     "data": {
@@ -790,11 +799,11 @@
      ]
     },
     "prev": "0000000000000000000000000000000000000000000000000000000000000000",
-    "hash": "8477ca70effc4d2fbfbcee5a002b492476bd287b62a86ded1720369c5b37528a"
+    "hash": "189f804d290ee9d28f1b2bc87b1c9efba8970831d0128ea55a49c0a0b7c6580f"
    },
    {
     "i": 1,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "analyst",
     "action": "tool",
     "data": {
@@ -804,12 +813,12 @@
      ],
      "tool": "scan_repo"
     },
-    "prev": "8477ca70effc4d2fbfbcee5a002b492476bd287b62a86ded1720369c5b37528a",
-    "hash": "e721713f2937ba7c729ff8a58e69f64ee7b645df2456edcef9a1c01db0fa6c21"
+    "prev": "189f804d290ee9d28f1b2bc87b1c9efba8970831d0128ea55a49c0a0b7c6580f",
+    "hash": "ed2dec0e0b3b5b80f8f8d2aadc168375d5376c1407c9d77b97f9dce2d688a1cd"
    },
    {
     "i": 2,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "analyst",
     "action": "tool",
     "data": {
@@ -821,12 +830,12 @@
      ],
      "tool": "assess_controls"
     },
-    "prev": "e721713f2937ba7c729ff8a58e69f64ee7b645df2456edcef9a1c01db0fa6c21",
-    "hash": "e7ab40b627512575dc3f9e28c05cb4cbb9f7cac79db48c7489d2d3d81223a93e"
+    "prev": "ed2dec0e0b3b5b80f8f8d2aadc168375d5376c1407c9d77b97f9dce2d688a1cd",
+    "hash": "218426f9019dd51a04b93c3064950728c65584d0143ab9085f30e06dd84c8977"
    },
    {
     "i": 3,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "analyst",
     "action": "tool",
     "data": {
@@ -836,12 +845,12 @@
      ],
      "tool": "prioritize"
     },
-    "prev": "e7ab40b627512575dc3f9e28c05cb4cbb9f7cac79db48c7489d2d3d81223a93e",
-    "hash": "b3bdafc1e13a392b1a917f5d0a7d32232c5cebae8263e4a88aeb28984da0f3e5"
+    "prev": "218426f9019dd51a04b93c3064950728c65584d0143ab9085f30e06dd84c8977",
+    "hash": "92a7fed6282fea1069c07bec3a0a846fd9a04362918947483d7463e2887de1f1"
    },
    {
     "i": 4,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "analyst",
     "action": "finish",
     "data": {
@@ -853,12 +862,12 @@
      ],
      "failed": []
     },
-    "prev": "b3bdafc1e13a392b1a917f5d0a7d32232c5cebae8263e4a88aeb28984da0f3e5",
-    "hash": "3d382e1e3d2ef2b1da809fc0ffcdc252614cfe9588c131838b4e695a96dee075"
+    "prev": "92a7fed6282fea1069c07bec3a0a846fd9a04362918947483d7463e2887de1f1",
+    "hash": "ddfa3a1a53cd7a0d3a005c6370e3496b6d4b99e4af915996067ae49a7668bbe0"
    },
    {
     "i": 5,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "compliance",
     "action": "start",
     "data": {
@@ -870,12 +879,12 @@
       "export_model"
      ]
     },
-    "prev": "3d382e1e3d2ef2b1da809fc0ffcdc252614cfe9588c131838b4e695a96dee075",
-    "hash": "dc4b0b5f2009125371fe1a0c08b7002e88ac882b8ff801dee3582f43e2b05ecd"
+    "prev": "ddfa3a1a53cd7a0d3a005c6370e3496b6d4b99e4af915996067ae49a7668bbe0",
+    "hash": "d82503c6a2e248a9370e02fd67bd4d0242b848ea2ccc7c8b5c055bbeb359d9f7"
    },
    {
     "i": 6,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "compliance",
     "action": "tool",
     "data": {
@@ -887,12 +896,12 @@
      ],
      "tool": "make_data"
     },
-    "prev": "dc4b0b5f2009125371fe1a0c08b7002e88ac882b8ff801dee3582f43e2b05ecd",
-    "hash": "965c4a98e6fd28ade466a8d35dd5b73768f872226f7d8cc2c7b8e3245a430c3c"
+    "prev": "d82503c6a2e248a9370e02fd67bd4d0242b848ea2ccc7c8b5c055bbeb359d9f7",
+    "hash": "76f032c3deda82f359511d4aa4715e6c2b6b640aa5c926f4ae0f88a08cb3cba0"
    },
    {
     "i": 7,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "compliance",
     "action": "tool",
     "data": {
@@ -902,12 +911,12 @@
      ],
      "tool": "train"
     },
-    "prev": "965c4a98e6fd28ade466a8d35dd5b73768f872226f7d8cc2c7b8e3245a430c3c",
-    "hash": "696a8af4ec8a63193cf5ea2e88f46c0b676f2b4da77d7394b9955ba078863a01"
+    "prev": "76f032c3deda82f359511d4aa4715e6c2b6b640aa5c926f4ae0f88a08cb3cba0",
+    "hash": "fc50f528af15a5cd9ef0f8d1452deff4aa9c004a2598b9a14dca787e4ceaeb4e"
    },
    {
     "i": 8,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "compliance",
     "action": "tool",
     "data": {
@@ -917,12 +926,12 @@
      ],
      "tool": "evaluate"
     },
-    "prev": "696a8af4ec8a63193cf5ea2e88f46c0b676f2b4da77d7394b9955ba078863a01",
-    "hash": "ad2bb62366b118b3579c7ab203206af932952cce3da45ad594f64f720a46bcbc"
+    "prev": "fc50f528af15a5cd9ef0f8d1452deff4aa9c004a2598b9a14dca787e4ceaeb4e",
+    "hash": "78ba513813385eb01d428f182033dc6bb1717c010c9338c99df97249cdc4d88b"
    },
    {
     "i": 9,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "compliance",
     "action": "tool",
     "data": {
@@ -932,12 +941,12 @@
      ],
      "tool": "score_samples"
     },
-    "prev": "ad2bb62366b118b3579c7ab203206af932952cce3da45ad594f64f720a46bcbc",
-    "hash": "21720fff905973a182bdcea2cd8745f5e90f8a5bc800a1bd09d61e589ee54a80"
+    "prev": "78ba513813385eb01d428f182033dc6bb1717c010c9338c99df97249cdc4d88b",
+    "hash": "3d3cd708082d025be08f813b11540e392dc2545d4763a989e67e0b17ffdcfd3d"
    },
    {
     "i": 10,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "compliance",
     "action": "tool",
     "data": {
@@ -947,12 +956,12 @@
      ],
      "tool": "export_model"
     },
-    "prev": "21720fff905973a182bdcea2cd8745f5e90f8a5bc800a1bd09d61e589ee54a80",
-    "hash": "24988f35af32791bf4e60e4016a25956f48661b954e08caeb13fcd015b36a13f"
+    "prev": "3d3cd708082d025be08f813b11540e392dc2545d4763a989e67e0b17ffdcfd3d",
+    "hash": "caad9ca638a9dff13cb5c6bbe7841d49451d8890402f69ed81049fae21087f7d"
    },
    {
     "i": 11,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "compliance",
     "action": "finish",
     "data": {
@@ -966,12 +975,12 @@
      ],
      "failed": []
     },
-    "prev": "24988f35af32791bf4e60e4016a25956f48661b954e08caeb13fcd015b36a13f",
-    "hash": "2ba230a235f46967e491cf93769aa242045f2afc35be2dade0470424abb52c56"
+    "prev": "caad9ca638a9dff13cb5c6bbe7841d49451d8890402f69ed81049fae21087f7d",
+    "hash": "0a4826b426cf21263f1eb301455b0009559492b0340fdc8f75f7c6dce829aea3"
    },
    {
     "i": 12,
-    "ts": 1796446917,
+    "ts": 1796456171,
     "agent": "artist",
     "action": "start",
     "data": {
@@ -980,12 +989,12 @@
       "render_candidates"
      ]
     },
-    "prev": "2ba230a235f46967e491cf93769aa242045f2afc35be2dade0470424abb52c56",
-    "hash": "c7de615f781cbfd11910ba38fe7e94f0bd24c2ea57295aab46a02eab0f64e8bb"
+    "prev": "0a4826b426cf21263f1eb301455b0009559492b0340fdc8f75f7c6dce829aea3",
+    "hash": "ac099c247cab7ba6740c5dc69864203c79af6afbfbd76cc9c0c3d75ac00da4f5"
    },
    {
     "i": 13,
-    "ts": 1796446918,
+    "ts": 1796456171,
     "agent": "artist",
     "action": "tool",
     "data": {
@@ -996,12 +1005,12 @@
      ],
      "tool": "evolve"
     },
-    "prev": "c7de615f781cbfd11910ba38fe7e94f0bd24c2ea57295aab46a02eab0f64e8bb",
-    "hash": "7c26c9fc5e74e2add039698ed78a0799aa1c4a9e44721301300d0f5115874339"
+    "prev": "ac099c247cab7ba6740c5dc69864203c79af6afbfbd76cc9c0c3d75ac00da4f5",
+    "hash": "00925a53185d036ee027bfe638a3bbb796af1e6bf4ee64d03b509764c3e052a0"
    },
    {
     "i": 14,
-    "ts": 1796446918,
+    "ts": 1796456172,
     "agent": "artist",
     "action": "tool",
     "data": {
@@ -1011,12 +1020,12 @@
      ],
      "tool": "render_candidates"
     },
-    "prev": "7c26c9fc5e74e2add039698ed78a0799aa1c4a9e44721301300d0f5115874339",
-    "hash": "2226657a3b8ef7091de7d2876a5fd4bc024c6028f30a3164c3d77d7d3df53a7a"
+    "prev": "00925a53185d036ee027bfe638a3bbb796af1e6bf4ee64d03b509764c3e052a0",
+    "hash": "5af651b326d63de34123945bb7f03645f98ed28df4cd81890f87b232ff58c1dd"
    },
    {
     "i": 15,
-    "ts": 1796446918,
+    "ts": 1796456172,
     "agent": "artist",
     "action": "finish",
     "data": {
@@ -1027,12 +1036,12 @@
      ],
      "failed": []
     },
-    "prev": "2226657a3b8ef7091de7d2876a5fd4bc024c6028f30a3164c3d77d7d3df53a7a",
-    "hash": "e20ef88b59efe6be94996589c1217dbf28da6a47146e8953da57aa893e870dcf"
+    "prev": "5af651b326d63de34123945bb7f03645f98ed28df4cd81890f87b232ff58c1dd",
+    "hash": "3c6642edb3352d79eef31a51293872795a93ef33679f8d66f602af43d33991b3"
    },
    {
     "i": 16,
-    "ts": 1796446918,
+    "ts": 1796456172,
     "agent": "artist",
     "action": "denied",
     "data": {
@@ -1042,33 +1051,33 @@
      "digest": "9ef19fb7b8b74106c9d56bf8ba89246e293d4d70dd63e4361ab5e10df5da28e6",
      "tool": "register_on_chain"
     },
-    "prev": "e20ef88b59efe6be94996589c1217dbf28da6a47146e8953da57aa893e870dcf",
-    "hash": "de7cbbe4d1f13830fd65ebba948ee6e3315132233557c0cca1ddb570c9424af2"
+    "prev": "3c6642edb3352d79eef31a51293872795a93ef33679f8d66f602af43d33991b3",
+    "hash": "8643e46da03388db7e5b9a4d432eb02f56dce4aab9f47c2c2705bf09d737cc68"
    },
    {
     "i": 17,
-    "ts": 1796446918,
+    "ts": 1796456172,
     "agent": "orchestrator",
     "action": "integrate",
     "data": {
      "requested_registration": "auto-a6503a7b89cb1eec"
     },
-    "prev": "de7cbbe4d1f13830fd65ebba948ee6e3315132233557c0cca1ddb570c9424af2",
-    "hash": "cbc249f091a4ac8f67f65512968cd2c29242714ccf9603d5174a96e79a99a3b7"
+    "prev": "8643e46da03388db7e5b9a4d432eb02f56dce4aab9f47c2c2705bf09d737cc68",
+    "hash": "6e9e09e716ff13381694b84e6ef47db6cb8265c2304f3615ebd40f0343e7ba85"
    },
    {
     "i": 18,
-    "ts": 1796446918,
+    "ts": 1796456172,
     "agent": "orchestrator",
     "action": "verdict",
     "data": {
      "verdict": "NO-GO for production"
     },
-    "prev": "cbc249f091a4ac8f67f65512968cd2c29242714ccf9603d5174a96e79a99a3b7",
-    "hash": "e2268fc66c954972d98bcdaf123f5522c0b8786753113a913f49a07fa599f216"
+    "prev": "6e9e09e716ff13381694b84e6ef47db6cb8265c2304f3615ebd40f0343e7ba85",
+    "hash": "af9150f5a1a6d3d7d11afa8896279b58c0e069825e913034cd08fd35e1ee2ec4"
    }
   ],
-  "head": "e2268fc66c954972d98bcdaf123f5522c0b8786753113a913f49a07fa599f216",
+  "head": "af9150f5a1a6d3d7d11afa8896279b58c0e069825e913034cd08fd35e1ee2ec4",
   "verified": true
  }
 }
