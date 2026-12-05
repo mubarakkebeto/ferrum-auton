@@ -289,9 +289,9 @@
     <p>Read directly from Arbitrum Sepolia when this page loads — no middleman, verify it yourself.</p>
     <div class="card">
       <h3>Ferrum Auton contract — Arbitrum Sepolia</h3>
-      <p class="mono" id="contract-address">0x3C51F32d4b3B791F9e63a2f6Cfc8e4c05DF5F5a5<button class="copybtn" id="copy-address" type="button">Copy</button></p>
+      <p class="mono" id="contract-address">0x0333EED69781855eCd9F6831e54e48CFcA7Ad9A0<button class="copybtn" id="copy-address" type="button">Copy</button></p>
       <p id="live-status">Checking on-chain…</p>
-      <p style="font-size:13px;">Status: <strong style="color:var(--text)">deployed, awaiting activation</strong> — Stylus program activations are paused chain-wide by the Arbitrum Security Council (October 2026), so calls revert until the pause lifts. <a href="https://sepolia.arbiscan.io/address/0x3C51F32d4b3B791F9e63a2f6Cfc8e4c05DF5F5a5">View on Arbiscan</a></p>
+      <p style="font-size:13px;">Status: <strong style="color:var(--text)">deployed, awaiting activation</strong> — Stylus program activations are paused chain-wide by the Arbitrum Security Council (October 2026), so calls revert until the pause lifts. <a href="https://sepolia.arbiscan.io/address/0x0333EED69781855eCd9F6831e54e48CFcA7Ad9A0">View on Arbiscan</a></p>
     </div>
   </div>
 </section>
@@ -578,7 +578,7 @@
   // Copy contract address
   var copyBtn = document.getElementById('copy-address');
   if (copyBtn) copyBtn.addEventListener('click', function () {
-    var addr = '0x3C51F32d4b3B791F9e63a2f6Cfc8e4c05DF5F5a5';
+    var addr = '0x0333EED69781855eCd9F6831e54e48CFcA7Ad9A0';
     if (navigator.clipboard) navigator.clipboard.writeText(addr).then(function () {
       copyBtn.textContent = 'Copied';
       setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
@@ -588,7 +588,7 @@
   // Live on-chain status from Arbitrum Sepolia public RPC
   var el = document.getElementById('live-status');
   var RPC = 'https://sepolia-rollup.arbitrum.io/rpc';
-  var ADDR = '0x3C51F32d4b3B791F9e63a2f6Cfc8e4c05DF5F5a5';
+  var ADDR = '0x0333EED69781855eCd9F6831e54e48CFcA7Ad9A0';
   function rpc(method, params) {
     return fetch(RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params }) })
